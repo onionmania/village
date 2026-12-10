@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <script src="grass.js"></script>
+<script src="tiles.js"></script>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -628,7 +629,7 @@ function buildAtlas(si){
  A.fence=[];A.stonepath=[];for(let m=0;m<16;m++){A.fence.push(drawFence(P,si,m));A.stonepath.push(drawStonePath(P,si,m))}A.bench=drawBench(P,si);
  A.tree=[drawTree(P,si,0),drawTree(P,si,1),drawTree(P,si,2),drawPine(P,si,0),drawPine(P,si,1)];
  A.hill=drawHill(P,si);A.cliff=drawCliff(P,si);A.stairs=drawStairs(P,si);A.hillTop=[0,1,2].map(v=>drawHillTop(P,si,v));A.hillMid=drawHillMid(P,si);A.hillFlat=drawHillFlat(P,si,A.grass[0]);
- A.dgrass=A.grass.map(toDiamond);if(window.applyGrass)applyGrass(A,si);A.dwater=A.water.map(arr=>arr.map(toDiamond));A.droad=A.road.map(toDiamond);A.dstone=A.stonepath.map(toDiamond);A.dbridge=A.bridge.map(toDiamond);A.dfield=toDiamond(A.field);A.dhillTop=A.hillTop.map(toDiamond);
+ A.dgrass=A.grass.map(toDiamond);if(window.applyGrass)applyGrass(A,si);A.dwater=A.water.map(arr=>arr.map(toDiamond));A.droad=A.road.map(toDiamond);A.dstone=A.stonepath.map(toDiamond);A.dbridge=A.bridge.map(toDiamond);A.dfield=toDiamond(A.field);A.dhillTop=A.hillTop.map(toDiamond);if(window.applyTiles)applyTiles(A,si);
  A.ifence=[];for(let m=0;m<16;m++)A.ifence.push(drawFenceIso(P,si,m));A.igate=drawGateIso(P,si);
  A.faceL=makeFace(P,si,0,false);A.faceR=makeFace(P,si,1,false);A.stairL=makeFace(P,si,0,true);A.stairR=makeFace(P,si,1,true);
  return A;
