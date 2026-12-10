@@ -9,7 +9,15 @@ function applyObjs(A,si){try{
  im.onload=function(){try{
   var cut=function(col){var c=mk(),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,col*64,si*64,64,64,0,0,64,64);return c};
   var put=function(d,s){var x=d.getContext('2d');x.clearRect(0,0,64,64);x.drawImage(s,0,0)};
-  put(A.faceL,cut(0));put(A.faceR,cut(1));put(A.stairL,cut(2));put(A.stairR,cut(3));
+  /* 절벽 면: 윗선을 타일 가장자리(기울기 1/2)에 맞춰 열 단위로 밀어서, 이웃 조각과 계단 모양 틈 없이 이어 붙임 */
+  var FH=84,prof=function(src){var d=src.getContext('2d').getImageData(0,0,64,64).data,xs=[],ys=[];
+   for(var x=4;x<62;x++){for(var y=0;y<64;y++)if(d[(y*64+x)*4+3]>40){xs.push(x);ys.push(y);break}}
+   var n=xs.length,sx=0,sy=0,sxx=0,sxy=0;for(var i=0;i<n;i++){sx+=xs[i];sy+=ys[i];sxx+=xs[i]*xs[i];sxy+=xs[i]*ys[i]}
+   var b=(n*sxy-sx*sy)/(n*sxx-sx*sx),a0=(sy-b*sx)/n;return{a:a0,b:b}};
+  var shear=function(src,pr,left){var c=document.createElement('canvas');c.width=64;c.height=FH;var x=c.getContext('2d');x.imageSmoothingEnabled=false;
+   for(var u=0;u<64;u++){var tgt=left?.5*u:31.5-.5*u,dy=Math.round(tgt-(pr.a+pr.b*u));x.drawImage(src,u,0,1,64,u,dy,1,64)}return c};
+  var f0=cut(0),f1=cut(1),pL=prof(f0),pR=prof(f1);
+  A.faceL=shear(f0,pL,true);A.faceR=shear(f1,pR,false);A.stairL=shear(cut(2),pL,true);A.stairR=shear(cut(3),pR,false);
   put(A.ibridge[0],cut(5));put(A.ibridge[1],cut(4));
   var post=cut(6),s1=cut(7),s2=cut(8),cor=cut(9);
   var half=function(src,right){var c=mk(),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(src,right?32:0,0,32,64,right?32:0,0,32,64);return c};
