@@ -104,16 +104,27 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 .tool.poor .cost{color:var(--berry)}
 #zoom{position:absolute;right:8px;bottom:calc(var(--dock,120px) + 8px);display:flex;flex-direction:column;gap:5px}
 #zoom .cb.dim{opacity:.45}
+/* 가로 화면: 상단 메뉴·자원·의뢰를 왼쪽 열로 옮겨 게임 화면을 넓게 */
+@media (orientation:landscape) and (min-width:640px){
+ #hud{left:0;right:auto;top:0;bottom:0;width:232px;max-width:232px;margin:0;padding:calc(6px + env(safe-area-inset-top)) 6px 6px calc(6px + env(safe-area-inset-left));overflow-y:auto;scrollbar-width:none;pointer-events:none}
+ #hud::-webkit-scrollbar{display:none}
+ #hud .chip{flex:0 0 calc(50% - 3px)}
+ #hud #season{flex:1 0 calc(100% - 46px)}
+ #hud #stats{display:flex;flex-wrap:wrap;gap:3px 8px}
+ #dock{left:232px;right:0;width:auto;transform:none;background:none}
+ #side{left:auto;right:8px;top:8px;bottom:auto}
+ #info,#confirm{left:240px}
+}
 /* 가로 화면(태블릿 가로·PC): 하단 도구줄을 가운데 모아 너무 늘어나지 않게, 큰 화면에선 글자·버튼 키움 */
 @media (min-width:900px){
- #dock{left:50%;right:auto;width:min(860px,100%);transform:translateX(-50%);background:none}
+ #dock>*{max-width:860px;margin-left:auto;margin-right:auto}
  #hud{max-width:700px}
  #side .cb{min-width:58px;height:44px;font-size:14px}
  #zoom .cb{width:44px;height:44px}
  #toast{font-size:15px}
 }
 @media (min-width:1500px){#hud{max-width:780px}#dock{width:min(980px,100%)}}
-@media (max-height:520px){#stats{display:none!important}#quest .qh{font-size:12px}#hud{padding-top:4px;gap:4px}}
+@media (max-height:520px){#quest .qh{font-size:12px}#hud{padding-top:4px;gap:4px}}
 #zoom .cb{width:38px;font-size:20px;line-height:1}
 #info{position:absolute;left:8px;right:8px;bottom:calc(var(--dock,120px) + 4px);max-width:380px;margin:0 auto;padding:8px 10px;display:none;font-size:13px;line-height:1.45}
 #info.show{display:block}
@@ -1159,25 +1170,25 @@ function stepParts(dt){
 
 /* ============ 카메라 / 렌더 ============ */
 const cv=$('cv'),ctx=cv.getContext('2d');
-let dpr=1,cam={x:0,y:0,z:36,ts:36},vw=0,vh=0,uiTop=170,uiBot=90;
+let dpr=1,cam={x:0,y:0,z:36,ts:36},vw=0,vh=0,uiTop=170,uiBot=90,uiLeft=0;
 let hover={x:-1,y:-1,on:false},ATLAS_SEASON=0;
 function resize(){
  dpr=Math.min(2,window.devicePixelRatio||1);
  const w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);vw=cv.width;vh=cv.height;
  measureUI();setZoom(cam.z,vw/2,vh/2);
 }
-function measureUI(){const hb=$('hud').getBoundingClientRect().bottom,bt=$('dock').getBoundingClientRect().top;document.documentElement.style.setProperty('--dock',Math.round(window.innerHeight-bt)+'px');uiTop=hb*dpr+4*dpr;uiBot=bt*dpr}
+function measureUI(){const hb=$('hud').getBoundingClientRect().bottom,bt=$('dock').getBoundingClientRect().top;document.documentElement.style.setProperty('--dock',Math.round(window.innerHeight-bt)+'px');const side=window.matchMedia&&window.matchMedia('(orientation:landscape) and (min-width:640px)').matches;if(side){uiTop=4*dpr;uiLeft=$('hud').getBoundingClientRect().right*dpr}else{uiTop=hb*dpr+4*dpr;uiLeft=0}uiBot=bt*dpr}
 const TS_STEPS=[48,72,112,168,256];
 function snapTs(v){let b=TS_STEPS[0],bd=1e9;for(const s of TS_STEPS){const d=Math.abs(Math.log(s/v));if(d<bd){bd=d;b=s}}return b}
 function setZoom(z,ax,ay){const nts=snapTs(z*dpr),wx=(ax-cam.x)/cam.ts,wy=(ay-cam.y)/cam.ts;cam.ts=nts;cam.z=nts/dpr;cam.x=ax-wx*nts;cam.y=ay-wy*nts;clampCam()}
 function stepZoom(dir,ax,ay){let i=TS_STEPS.indexOf(cam.ts);if(i<0)i=TS_STEPS.indexOf(snapTs(cam.ts));setZoom(TS_STEPS[clamp(i+dir,0,TS_STEPS.length-1)]/dpr,ax,ay)}
 function clampCam(){
  const ts=cam.ts,mw=(W+H)*ts/2,mh=(W+H)*ts/4+ts*.6,avail=uiBot-uiTop,lo=H*ts/2;
- if(mw<=vw)cam.x=(vw-mw)/2+lo;else cam.x=clamp(cam.x,vw-mw-ts*2+lo,ts*2+lo);
+ const aw=vw-uiLeft;if(mw<=aw)cam.x=uiLeft+(aw-mw)/2+lo;else cam.x=clamp(cam.x,vw-mw-ts*2+lo,uiLeft+ts*2+lo);
  if(mh<=avail)cam.y=uiTop+(avail-mh)/2+ts*.3;else cam.y=clamp(cam.y,uiBot-mh-ts*2,uiTop+ts*2);
  cam.x=Math.round(cam.x);cam.y=Math.round(cam.y);
 }
-function homeCam(){const z=clamp(Math.round(Math.min(window.innerWidth,window.innerHeight*.9)/8),28,72);cam.ts=snapTs(z*dpr);cam.z=cam.ts/dpr;measureUI();cam.x=Math.round(vw/2-(3-14)*cam.ts/2);cam.y=Math.round((uiTop+uiBot)/2-(3+14+1)*cam.ts/4);clampCam()}
+function homeCam(){const z=clamp(Math.round(Math.min(window.innerWidth,window.innerHeight*.9)/8),28,72);cam.ts=snapTs(z*dpr);cam.z=cam.ts/dpr;measureUI();cam.x=Math.round((uiLeft+vw)/2-(3-14)*cam.ts/2);cam.y=Math.round((uiTop+uiBot)/2-(3+14+1)*cam.ts/4);clampCam()}
 function pickTile(px,py){
  const T=cam.ts,L=liftPx(),u=(px-cam.x)/(T/2),x0=Math.floor((u+(py-cam.y)/(T/4))/2),y0=Math.floor(((py-cam.y)/(T/4)-u)/2);
  for(const o of [[2,2],[2,1],[1,2],[2,0],[1,1],[0,2],[1,0],[0,1],[0,0]]){const tx=x0+o[0],ty=y0+o[1];if(!inb(tx,ty))continue;const v=(py+hgt[idx(tx,ty)]*L-cam.y)/(T/4);if(Math.floor((u+v)/2)===tx&&Math.floor((v-u)/2)===ty)return[tx,ty]}
@@ -1690,7 +1701,7 @@ function renderPanel(){
   else{const o=S.orders[i];if(!o)return;if(a==='send')sendOrder(o);else dropOrder(o)}});
  box.scrollTop=sc;
 }
-function focusTile(i){const x=i%W,y=(i/W)|0;cam.x=Math.round(vw/2-(x-y)*cam.ts/2);cam.y=Math.round((uiTop+uiBot)/2-(x+y+1)*cam.ts/4);clampCam()}
+function focusTile(i){const x=i%W,y=(i/W)|0;cam.x=Math.round((uiLeft+vw)/2-(x-y)*cam.ts/2);cam.y=Math.round((uiTop+uiBot)/2-(x+y+1)*cam.ts/4);clampCam()}
 /* ---- 계절 대회 ---- */
 const CONTESTS=[
  {k:'flower',n:'봄 꽃밭 대회',desc:'봄이 끝날 때 꽃밭 수로 겨뤄요.',unit:'꽃밭',th:[4,8,14],score:c=>ana.cnt.flower},
