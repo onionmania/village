@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>몽글몽글 시골마을 스프라이트 목록</title>
+<meta name="claude:search" content="몽글몽글 시골마을 게임에 쓰이는 모든 도트 스프라이트(땅, 건물, 꾸미기, 주민, 동물, 아이콘, 효과)를 카테고리별로 정리한 목록. 각 스프라이트마다 이미지 생성 AI용 프롬프트와 파일명을 복사할 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff6dc;--paper2:#f6e6bd;--ink:#4a3328;--ink2:#8a6a4f;--leaf:#4fa34a;--edge:#c9a56e;--edge2:#b58f56;--berry:#e5584a;
+ --font:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#7fb35f;background-image:linear-gradient(#8cc06a,#6fa552);min-height:100vh;color:var(--ink);font-family:var(--font);line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:14px 12px 60px}
+h1{margin:6px 0 2px;font-weight:400;font-size:26px;color:#fffbe8;text-shadow:0 2px 0 #3d6a2a}
+.sub{color:#f4ffe0;font-size:14px;margin:0 0 12px}
+.panel{background:rgba(255,246,220,.97);border:2px solid var(--edge);border-radius:14px;box-shadow:0 2px 0 var(--edge2);padding:12px 14px;margin-bottom:12px}
+.panel h2{margin:0 0 6px;font-weight:400;font-size:17px}
+.panel p{margin:3px 0;font-size:14px}
+ol{margin:6px 0;padding-left:20px;font-size:14px}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
+.btn{border:2px solid var(--edge2);background:#cfeaa5;border-radius:10px;padding:6px 12px;font-size:14px;box-shadow:0 2px 0 var(--edge2)}
+.btn.sub2{background:var(--paper2)}
+.btn.ok{background:#8fd57a}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{border:2px solid var(--edge);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:14px;box-shadow:0 2px 0 var(--edge2)}
+.chip.on{background:#d9f0b8;border-color:var(--leaf)}
+.bar{position:sticky;top:0;z-index:5;background:linear-gradient(#8cc06a 70%,rgba(140,192,106,0));padding:6px 0 10px}
+.bar .panel{margin:0}
+input[type=search]{width:100%;border:2px solid var(--edge);border-radius:10px;padding:7px 10px;font:inherit;font-size:15px;background:#fffdf2;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:rgba(255,246,220,.98);border:2px solid var(--edge);border-radius:14px;box-shadow:0 2px 0 var(--edge2);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card.done{background:#eaf7dc;border-color:var(--leaf)}
+.card h3{margin:0;font-weight:400;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font-size:12px;color:var(--ink2);white-space:nowrap}
+.meta{font-size:12.5px;color:var(--ink2)}
+.meta code{background:#f0e2b8;border-radius:5px;padding:1px 5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink)}
+.desc{font-size:14px}
+.pr{background:#fffdf2;border:1.5px dashed var(--edge);border-radius:8px;padding:7px 9px;font-family:ui-monospace,Menlo,Consolas,'Noto Sans KR',monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:7.4em;overflow:hidden;position:relative;user-select:text;-webkit-user-select:text}
+.pr.open{max-height:none}
+.more{align-self:flex-start;border:0;background:none;color:#2a7ea3;font-size:13px;padding:0;text-decoration:underline}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .btn{font-size:13px;padding:5px 10px}
+.pv{display:none;gap:8px;align-items:center}
+.pv.show{display:flex}
+.pv img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;background:repeating-conic-gradient(#e9dcbc 0 25%,#fff6dc 0 50%) 0 0/12px 12px;border:1.5px solid var(--edge);border-radius:6px}
+.pv span{font-size:12px;color:var(--ink2)}
+.cnt{font-size:13px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#4a3328;color:#fff6dc;padding:8px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+.empty{padding:30px;text-align:center;color:#f4ffe0}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>몽글몽글 시골마을 · 스프라이트 목록</h1>
+ <p class="sub">게임에 나오는 모든 그림을 카테고리별로 모았어요. 프롬프트를 복사해 제미나이에 붙여 넣고, 만든 그림은 아래 파일명으로 저장해 두세요.</p>
+
+ <div class="panel">
+  <h2>쓰는 방법</h2>
+  <ol>
+   <li><b>시트로 한 번에</b>(기본)는 한 장의 이미지에 여러 종류를 칸으로 늘어놓고, 위부터 봄·여름·가을·겨울 네 줄로 그리게 해요. 만든 시트를 저에게 올려 주시면 마젠타 배경 기준으로 제가 칸마다 잘라서 게임에 넣어요. <b>한 장씩</b>은 기존처럼 하나씩, 계절을 골라서 만들 때 써요.</li>
+   <li>카드의 <b>프롬프트 복사</b>를 눌러 제미나이에 붙여 넣어요. 스타일 문장이 이미 안에 들어 있어서 카드마다 따로 붙이지 않아도 돼요.</li>
+   <li>제미나이는 정확한 픽셀 수를 못 맞춰요. 크게 만들고, 배경(마젠타 #FF00FF)을 지운 뒤, 표시된 <b>게임 크기</b>로 <b>최근접(nearest) 방식</b>으로 줄이면 도트가 깨끗해요.</li>
+   <li>그림이 마음에 들면 카드의 <b>완료</b>를 눌러 체크해 두세요. 이 브라우저에 저장돼요.</li>
+   <li>만든 파일은 카드에 적힌 <b>파일명</b> 그대로 저장해서 나중에 올려 주세요. 파일명으로 어느 칸에 쓰는지 알 수 있어요.</li>
+  </ol>
+  <p class="meta">화면 시점은 비스듬한 마름모(아이소메트릭, 가로:세로 2:1)예요. 모든 그림은 왼쪽 위에서 빛이 오는 것으로 통일했어요.</p>
+ </div>
+
+ <div class="panel">
+  <h2>공통 스타일 문장 <span class="cnt">(모든 프롬프트 맨 앞에 이미 포함돼 있어요)</span></h2>
+  <div class="pr open" id="styleBox"></div>
+  <div class="acts" style="margin-top:6px"><button class="btn" id="copyStyle">스타일 문장만 복사</button></div>
+ </div>
+
+ <div class="bar">
+  <div class="panel">
+   <div class="row"><b>만드는 방식</b><div class="chips" id="modeChips" style="margin:0"></div></div>
+   <div class="row" id="seasonRow"><b>계절</b><div class="chips" id="seasonChips" style="margin:0"></div></div>
+   <div class="chips" id="catChips"></div>
+   <div class="row"><input type="search" id="q" placeholder="이름으로 찾기 (예: 집, 길, 닭)" aria-label="이름으로 찾기"></div>
+   <div class="row" style="margin-top:6px"><span class="cnt" id="cnt"></span><button class="btn sub2" id="copyAll">지금 보이는 목록 전체 복사</button><button class="btn sub2" id="copyNames">파일명 목록 복사</button><button class="btn sub2" id="copyJson">프롬프트 JSON 복사</button></div>
+  </div>
+ </div>
+
+ <div class="grid" id="grid"></div>
+ <div class="empty" id="empty" hidden>찾는 그림이 없어요.</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var SEASONS=[
+ {k:'spring',n:'봄',d:'spring palette: fresh light green grass, pink cherry-blossom accents, soft pastel tones'},
+ {k:'summer',n:'여름',d:'summer palette: deep lush saturated green, bright sunny colors, vivid flowers'},
+ {k:'autumn',n:'가을',d:'autumn palette: golden yellow and orange foliage, dry warm grass, red and brown accents'},
+ {k:'winter',n:'겨울',d:'winter palette: snow-covered, white snow caps on roofs and ground, pale icy blue shadows, bare or snowy trees'}
+];
+var STYLE='Cute, clean 16-bit pixel art for a cozy countryside village game. Chunky square pixels clearly visible, hard pixel edges, no anti-aliasing, no blur, no soft gradients, limited warm palette with 3-4 shades per material. A 1-pixel dark plum outline (#3a2630) around objects. Isometric 3/4 view (2:1 dimetric), light from the upper-left: left faces lighter, right faces darker. Friendly, charming, storybook mood. No text, no letters, no logo, no watermark, no UI frame, no realistic shading, no photo style.';
+var BG='Background: perfectly flat solid pure magenta #FF00FF with nothing else (for easy removal).';
+var FMT={
+ tile:function(px){return 'Format: ONE flat isometric ground tile shaped as a perfect diamond (rhombus), width:height = 2:1, filling the whole diamond edge to edge, no thickness and no side faces, seamless so copies tile together. Final game size '+px+' (design it on a 512x256 canvas so one game pixel is a 16x16 block). Everything outside the diamond is solid magenta #FF00FF.'},
+ face:function(px){return 'Format: ONE vertical cliff/earth side face of a raised ground block, drawn as a flat parallelogram sloping down toward the '+px.side+' in isometric 2:1 angle, grass lip on top edge and brown rock below. Final game size '+px.size+'. Outside the shape is solid magenta #FF00FF.'},
+ bld:function(px){return 'Format: ONE single small building or object in isometric 3/4 view standing on an invisible 2:1 diamond ground footprint. The base sits inside a diamond of 32x16 game pixels at the bottom center of the sprite, rising upward, never taller than the canvas. Final game size '+px+' (design it on a 512x512 canvas so one game pixel is a 16x16 block). A tiny soft oval shadow under the base only, no ground tile, no scenery around it. '+BG},
+ chr:function(px){return 'Format: ONE tiny chibi character (big head, about 2 heads tall), friendly face with two dot eyes and rosy cheeks, 3/4 view facing down-right. Final game size '+px+' (each game pixel drawn as a clean square block, portrait canvas). Keep the silhouette simple and readable at tiny size. '+BG},
+ ani:function(px){return 'Format: ONE small animal, side/3-quarter view facing right, simple chunky silhouette, readable at tiny size. Final game size '+px+' (each game pixel drawn as a clean square block). '+BG},
+ ico:function(px){return 'Format: ONE small icon, front view, centered, bold simple shapes, 3 shades plus the dark plum outline. Final game size '+px+' (each game pixel drawn as a large clean square block, e.g. 64x64 canvas for 8x8). '+BG},
+ fx:function(px){return 'Format: ONE tiny effect particle, centered, very simple shape of 3 to 12 pixels. Final game size '+px+' (each game pixel drawn as a large clean square block). '+BG}
+};
+/* id, 이름, 카테고리, 형식, 크기표시, 설명, 주제 프롬프트, 계절 여부, 필요 장수 */
+var CATS=[
+ {k:'ground',n:'땅 · 길 · 물'},
+ {k:'bld',n:'건물'},
+ {k:'deco',n:'꾸미기 · 나무'},
+ {k:'people',n:'주민 · 손님'},
+ {k:'animal',n:'동물 · 곤충'},
+ {k:'icon',n:'아이콘'},
+ {k:'fx',n:'날씨 · 효과'}
+];
+var ITEMS=[
+ /* ---- 땅 · 길 · 물 ---- */
+ {id:'grass',c:'ground',n:'풀밭',f:'tile',px:'32x16',cnt:'계절별 6가지 변형',d:'가장 많이 깔리는 기본 땅. 살짝씩 다른 6장이 섞여요.',s:1,
+  t:'A meadow grass ground tile with small tufts and dots of lighter and darker grass. Spring and summer: a few tiny white, yellow or pink flowers. Autumn: a few fallen orange leaves. Winter: snow cover with small grass tips poking through. Make the tile calm, low contrast, not distracting, because buildings stand on it. Generate 6 slightly different variations of this tile (different tuft and flower positions), as separate images.'},
+ {id:'water',c:'ground',n:'물 (가운데)',f:'tile',px:'32x16',cnt:'2프레임',d:'개울의 한가운데 칸. 2프레임이 번갈아 반짝여요.',s:1,
+  t:'A calm stream water ground tile, blue water with small lighter ripple lines and a few white sparkles. Winter: partly frozen with pale ice plates. Provide 2 frames (A and B) where the ripple lines are shifted by a few pixels for a gentle animation.'},
+ {id:'water_shore1',c:'ground',n:'물가 (한 면)',f:'tile',px:'32x16',cnt:'2프레임',d:'물 칸 한쪽 가장자리에 모래 둑이 있는 모양. 돌려서 4방향을 만들어요.',s:1,
+  t:'A stream water ground tile like the plain water tile but with a sandy shore strip along ONE edge of the diamond (the upper-left edge), a thin white foam line between sand and water. Winter: sand dusted with snow. 2 frames (A, B) with the foam line shifted slightly.'},
+ {id:'water_shore2',c:'ground',n:'물가 (두 면 모서리)',f:'tile',px:'32x16',cnt:'2프레임',d:'물 칸의 인접한 두 가장자리에 모래 둑이 있는 모서리 모양.',s:1,
+  t:'A stream water ground tile with a sandy shore along TWO adjacent edges of the diamond (the upper-left and upper-right edges) forming a corner, thin white foam line next to the water. Winter: sand dusted with snow. 2 frames (A, B) with the foam shifted slightly.'},
+ {id:'road',c:'ground',n:'흙길 (직선)',f:'tile',px:'32x16',cnt:'직선 1장 (회전해 사용)',d:'가로질러 이어지는 기본 흙길. 계절마다 가장자리 풀과 눈이 달라요.',s:1,
+  t:'A dirt road ground tile, a straight path of packed light-brown earth running from the lower-left edge to the upper-right edge of the diamond, with darker pebble dots, wheel-rut hints and grass tufts at both sides. Winter: thin snow on the sides and a clear trodden center.'},
+ {id:'road_corner',c:'ground',n:'흙길 (꺾임)',f:'tile',px:'32x16',cnt:'1장',d:'길이 꺾이는 칸.',s:1,
+  t:'A dirt road ground tile where the path turns a corner: it enters from the lower-left edge and leaves through the lower-right edge of the diamond, rounded inner corner, same earth and grass style as the straight dirt road.'},
+ {id:'road_t',c:'ground',n:'흙길 (T자)',f:'tile',px:'32x16',cnt:'1장',d:'세 갈래로 나뉘는 칸.',s:1,
+  t:'A dirt road ground tile shaped like a T junction: paths to the lower-left, upper-right and lower-right edges of the diamond, with grass in the remaining corner. Same earth and grass style as the straight dirt road.'},
+ {id:'road_cross',c:'ground',n:'흙길 (사거리)',f:'tile',px:'32x16',cnt:'1장',d:'네 갈래 교차로.',s:1,
+  t:'A dirt road ground tile as a four-way crossing: paths reach all four edges of the diamond, a slightly worn round center. Same earth and grass style as the straight dirt road.'},
+ {id:'road_end',c:'ground',n:'흙길 (끝/외딴 칸)',f:'tile',px:'32x16',cnt:'1장',d:'한쪽만 이어진 길 끝 칸, 또는 혼자 있는 길 칸.',s:1,
+  t:'A dirt road ground tile that is a dead end: the path comes from the lower-left edge of the diamond and ends in a rounded patch in the middle, grass around the rest. Same earth and grass style as the straight dirt road.'},
+ {id:'stone',c:'ground',n:'돌길 (직선)',f:'tile',px:'32x16',cnt:'직선 1장 (꺾임/T/사거리/끝은 길과 같은 방식)',d:'예쁜 돌길. 꺾임, T자, 사거리, 끝 모양도 흙길과 같은 방식으로 만들어요.',s:1,
+  t:'A cobblestone path ground tile, a straight path of neat grey-beige flagstones in an offset brick pattern running from the lower-left edge to the upper-right edge of the diamond, with grass tufts at both sides. Winter: snow in the gaps and on the sides. After this works, ask for the same style as corner, T junction, four-way crossing and dead-end versions.'},
+ {id:'bridge',c:'ground',n:'다리',f:'bld',px:'32x32',cnt:'방향 2장',d:'개울 위에 놓는 나무 다리. 두 방향이 필요해요.',s:1,
+  t:'A small wooden plank bridge lying across a stream tile, brown planks with darker gaps, two wooden railings with posts at the ends, water visible under the sides. Make 2 versions: one running from lower-left to upper-right, one running from upper-left to lower-right. Winter: snow on planks and rails.'},
+ {id:'field',c:'ground',n:'밭',f:'tile',px:'32x16',cnt:'계절별 1장',d:'곡식을 키우는 밭. 계절마다 자라는 모습이 달라요.',s:1,
+  t:'A farm field ground tile with 4 neat rows of tilled brown soil. Spring: tiny green sprouts. Summer: tall lush green crops with a few white flowers. Autumn: golden wheat ears ready for harvest. Winter: bare soil under a light snow cover with frost lines.'},
+ {id:'hill_top',c:'ground',n:'언덕 윗면',f:'tile',px:'32x16',cnt:'3가지 변형',d:'높은 언덕 위의 평평한 윗면. 풀밭보다 살짝 마르고 바위 점이 있어요.',s:1,
+  t:'The flat top surface of a raised hill, a grass ground tile a bit drier and more yellow-green than the normal meadow, with a few small grey pebbles. Winter: snow covered. Generate 3 slight variations.'},
+ {id:'cliff_l',c:'ground',n:'언덕 옆면 (왼쪽)',f:'face',px:{side:'lower-left',size:'16x16'},cnt:'계절별 1장',d:'언덕의 왼쪽 앞 절벽면. 위에는 풀 테두리가 있어요.',s:1,
+  t:'The left front side face of a raised hill block. Brown-grey stone and earth wall with horizontal layers and cracks, lit side (lighter), a thin grass lip along the top edge. Winter: snow lip on top and pale blue-grey stone.'},
+ {id:'cliff_r',c:'ground',n:'언덕 옆면 (오른쪽)',f:'face',px:{side:'lower-right',size:'16x16'},cnt:'계절별 1장',d:'언덕의 오른쪽 앞 절벽면. 왼쪽보다 어두워요.',s:1,
+  t:'The right front side face of a raised hill block, same as the left face but in shadow (darker, cooler tones). Brown-grey stone wall with layers, grass lip on top edge. Winter: snow lip and pale blue-grey stone.'},
+ {id:'stairs',c:'ground',n:'언덕 계단 (왼/오른쪽)',f:'face',px:{side:'lower-left and lower-right',size:'16x16'},cnt:'면마다 1장, 총 2장',d:'언덕에 길이 이어질 때 보이는 돌계단 면.',s:1,
+  t:'Same cliff side face as the hill wall but with a small stone staircase carved into the middle: 4 to 5 light-beige steps with dark risers between them. Make 2 versions, one for the left front face (lit) and one for the right front face (darker).'},
+ /* ---- 건물 ---- */
+ {id:'house',c:'bld',n:'집',f:'bld',px:'32x32',cnt:'지붕색 2종 (빨강, 파랑)',d:'주민 2명이 사는 작은 시골집.',s:1,
+  t:'A cozy cottage with cream plaster walls, brown timber frame, two small windows with flower boxes, a wooden door, a stone foundation, a steep tiled roof and a small brick chimney with a puff of smoke. Make 2 versions: red roof and blue roof. Winter: snow on the roof and a warm glowing yellow window.'},
+ {id:'well',c:'bld',n:'우물',f:'bld',px:'32x32',cnt:'계절별 1장',d:'돌로 쌓은 우물과 작은 나무 지붕.',s:1,
+  t:'A village stone water well, round grey stone wall with brick pattern, two wooden posts holding a small brown shingled roof, a rope and bucket, water visible inside. Winter: snow on the roof and icy water.'},
+ {id:'lumber',c:'bld',n:'벌목소',f:'bld',px:'32x32',cnt:'계절별 1장',d:'통나무가 쌓인 나무꾼의 작업장.',s:1,
+  t:'A small lumberjack hut with a low brown roof, stacks of cut logs on the side, a wood-chopping block with an axe stuck in it, a small window and a dark wooden door. Winter: snow on roof and logs.'},
+ {id:'quarry',c:'bld',n:'채석장',f:'bld',px:'32x32',cnt:'계절별 1장',d:'돌을 캐는 곳. 바위 더미와 곡괭이.',s:1,
+  t:'A small stone quarry: a pile of big grey rocks and cut stone blocks, a wooden cart with stones, a pickaxe leaning on a rock, a small wooden scaffold. Winter: snow on top of rocks.'},
+ {id:'market',c:'bld',n:'시장',f:'bld',px:'32x32',cnt:'계절별 1장',d:'줄무늬 천막 아래 과일 가판대.',s:1,
+  t:'A farmers market stall with a red-and-white striped awning, a wooden counter piled with red apples, orange fruits and green vegetables in crates, two wooden posts and a small hanging sign without any text (just a picture of an apple). Winter: snow on the awning.'},
+ {id:'cafe',c:'bld',n:'찻집',f:'bld',px:'32x32',cnt:'계절별 1장',d:'방문객이 오는 아늑한 찻집. 파란 차양과 테라스 의자.',s:1,
+  t:'A small cozy tea house with soft mint-green walls, a brown roof, a blue-and-white striped awning, a big window, a wooden door, a hanging sign with a teacup picture (no text), and a small outdoor table with two chairs and a teapot. Winter: snow on the roof and a warm glowing window.'},
+ {id:'ranch',c:'bld',n:'목장 (헛간)',f:'bld',px:'32x32',cnt:'계절별 1장',d:'소를 키우는 붉은 헛간과 건초더미.',s:1,
+  t:'A classic red barn with white trim and a white X on the big double door, a grey roof, a small hay loft window, a round hay bale and a short wooden fence piece beside it. Winter: snow on the roof.'},
+ {id:'windmill',c:'bld',n:'풍차 (몸통)',f:'bld',px:'32x32',cnt:'계절별 1장 (날개는 따로)',d:'날개를 뺀 풍차 몸통. 날개는 게임에서 돌려요.',s:1,
+  t:'The body of a stone windmill WITHOUT blades: a tapered round tower of beige stone, a small wooden door, a small window, a brown cone roof with a small wooden hub at the top where blades will attach. Winter: snow on the roof.'},
+ {id:'blades',c:'bld',n:'풍차 날개',f:'bld',px:'32x32',cnt:'1장 (계절 무관)',d:'게임에서 빙글빙글 돌리는 날개 4개. 정사각 + 모양으로, 정면에서 본 모습.',s:0,
+  t:'Windmill blades only, seen from the front: four wooden arms in a plus shape from a small round center hub, each arm with a cream cloth sail lattice. Perfectly symmetric so it can be rotated in the game. Centered, filling a square. NOT isometric, flat front view.'},
+ {id:'mill',c:'bld',n:'방앗간',f:'bld',px:'32x32',cnt:'계절별 1장',d:'물레방아가 달린 곡식 빻는 집.',s:1,
+  t:'A watermill: a stone-wall building with a brown roof, a big wooden waterwheel on the right side dipping into a little stream, sacks of flour by the door. Winter: snow on the roof and a frozen edge of the water.'},
+ {id:'bakery',c:'bld',n:'빵집',f:'bld',px:'32x32',cnt:'계절별 1장',d:'따뜻한 주황 지붕의 빵집. 창가에 빵이 보여요.',s:1,
+  t:'A small bakery with warm cream walls, an orange roof, a brick chimney with smoke, a big shop window showing loaves of bread, a wooden door and a hanging sign with a bread picture (no text). Winter: snow on the roof and a warm glowing window.'},
+ {id:'dairy',c:'bld',n:'치즈공방',f:'bld',px:'32x32',cnt:'계절별 1장',d:'흰 벽, 파란 지붕, 옆에 우유통.',s:1,
+  t:'A small cheese dairy workshop with white walls, a blue roof, a yellow cheese-wheel sign (picture only, no text) above the door, two metal milk cans standing beside it. Winter: snow on the roof.'},
+ {id:'post',c:'bld',n:'우체국',f:'bld',px:'32x32',cnt:'계절별 1장',d:'빨간 지붕과 우체통이 있는 작은 우체국.',s:1,
+  t:'A tiny village post office with cream walls, a red roof, a white envelope sign above the door (picture only, no text), a red mailbox on a post beside it. Winter: snow on the roof.'},
+ {id:'gate',c:'bld',n:'마을 입구 문',f:'bld',px:'32x32',cnt:'계절별 1장',d:'마을로 들어오는 나무 아치 문. 길이 그 사이를 지나가요.',s:1,
+  t:'A wooden village entrance gate: two thick posts with golden round lantern tops and a crossbeam between them, a small cream sign board hanging in the middle with a simple house picture (no text). The opening between posts must be clear and see-through. Winter: snow on the beam and caps.'},
+ /* ---- 꾸미기 · 나무 ---- */
+ {id:'flowerbed',c:'deco',n:'꽃밭',f:'bld',px:'32x32',cnt:'계절별 1장',d:'알록달록한 꽃이 모여 핀 작은 꽃밭.',s:1,
+  t:'A small flower bed with 8 to 9 colorful flowers (pink, yellow, purple, white, orange) with green stems and leaves, a bit of dark soil. Autumn: chrysanthemums and cosmos. Winter: snow-covered bed with just a few hardy flowers peeking out.'},
+ {id:'lamp',c:'deco',n:'가로등',f:'bld',px:'32x32',cnt:'계절별 1장',d:'밤에 불이 켜지는 옛날식 가로등.',s:1,
+  t:'An old-fashioned street lamp: a slim dark iron post, a small round base, a glass lantern with a warm yellow light at the top and a tiny cap. Winter: snow on the cap.'},
+ {id:'fountain',c:'deco',n:'분수광장',f:'bld',px:'32x32',cnt:'2프레임',d:'마을의 자랑 분수. 물줄기가 2프레임으로 움직여요.',s:1,
+  t:'A round stone plaza fountain with a wide basin of light blue water and a central pillar spraying water in an arc into the basin. Provide 2 frames (A and B) where the water droplets are in different positions. Winter: snow on the rim and no spray (just ice), only 1 frame.'},
+ {id:'fence',c:'deco',n:'울타리',f:'bld',px:'32x32',cnt:'모양 5장 (기둥 혼자, 직선 2방향, 꺾임, 끝)',d:'나무 울타리. 이웃과 이어지는 모양이 필요해요.',s:1,
+  t:'A short wooden picket/rail fence segment. Make these versions: a single post alone; a straight run from lower-left to upper-right with a post at the center; a straight run from upper-left to lower-right; a corner piece joining two directions; an end piece. Light brown wood, two horizontal rails, rounded post tops. Winter: snow on the rails and posts.'},
+ {id:'bench',c:'deco',n:'벤치',f:'bld',px:'32x32',cnt:'계절별 1장',d:'공원 나무 벤치.',s:1,
+  t:'A wooden park bench: a seat of 2 planks and a backrest of 2 planks, dark iron legs. Winter: a line of snow on the seat and backrest.'},
+ {id:'tree_round',c:'deco',n:'활엽수 (둥근 나무)',f:'bld',px:'32x32',cnt:'계절별 3가지 변형',d:'숲과 마을에 가장 많이 나오는 둥근 나무.',s:1,
+  t:'A round leafy tree with a short brown trunk, a puffy round crown made of 3-4 overlapping foliage bumps with lighter leaves on the upper-left and darker on the lower-right. Spring: fresh green with a few pink blossoms. Summer: deep green. Autumn: orange, red and yellow crown. Winter: bare brown branches with snow on top. Generate 3 variations of crown shape.'},
+ {id:'tree_pine',c:'deco',n:'소나무 (뾰족한 나무)',f:'bld',px:'32x32',cnt:'계절별 2가지 변형',d:'세 층으로 뾰족한 침엽수.',s:1,
+  t:'A pine / fir tree with 3 stacked triangular tiers of dark green needles, a short brown trunk, lighter green on the lit upper-left side. Winter: thick snow on each tier. Generate 2 variations (slightly different heights).'},
+ {id:'hill_big',c:'deco',n:'바위 언덕 (장식)',f:'bld',px:'32x32',cnt:'계절별 1장',d:'언덕 칸 위에 얹는 바위 덩어리 장식.',s:1,
+  t:'A cluster of two or three big rounded grey boulders with moss on top and a few small grass tufts at the base. Winter: snow caps on the boulders.'},
+ /* ---- 주민 · 손님 ---- */
+ {id:'villager',c:'people',n:'주민 (기본 몸)',f:'chr',px:'14x20',cnt:'걷기 2프레임 · 옷색 7종 · 머리색 4종',d:'마을 주민. 같은 몸에 옷색과 머리색만 바꿔서 여러 명을 만들어요.',s:0,
+  t:'A friendly village resident in a simple shirt, dark trousers and small brown shoes, short hair, walking. Provide 2 walking frames (left foot forward, right foot forward). The shirt color should be easy to recolor: make the shirt a single flat color family. Make versions with shirt colors red, blue, yellow, green, purple, pink, teal and hair colors dark brown, light brown, black, orange-brown.'},
+ {id:'visitor_traveler',c:'people',n:'손님: 배낭 여행자',f:'chr',px:'14x20',cnt:'걷기 2프레임',d:'큰 배낭을 멘 여행자.',s:0,
+  t:'A backpacker with a big rolled-sleeping-bag backpack, a cream-colored wide hat and a travel scarf, walking. 2 walking frames.'},
+ {id:'visitor_painter',c:'people',n:'손님: 화가',f:'chr',px:'14x20',cnt:'걷기 2프레임',d:'베레모와 팔레트를 든 화가.',s:0,
+  t:'A painter with a blue beret, a paint-spotted smock and a small wooden palette in one hand, walking. 2 walking frames.'},
+ {id:'visitor_photo',c:'people',n:'손님: 사진가',f:'chr',px:'14x20',cnt:'걷기 2프레임',d:'목에 카메라를 건 사진가.',s:0,
+  t:'A photographer with a dark flat cap, a vest with pockets and a camera hanging from the neck, walking. 2 walking frames.'},
+ {id:'visitor_grandma',c:'people',n:'손님: 할머니',f:'chr',px:'14x20',cnt:'걷기 2프레임',d:'숄을 두른 온화한 할머니.',s:0,
+  t:'A kind grandmother with a white bun hairdo, a purple shawl, a long skirt and a small wooden cane, walking slowly. 2 walking frames.'},
+ {id:'visitor_kid',c:'people',n:'손님: 꼬마',f:'chr',px:'12x16',cnt:'걷기 2프레임',d:'어른보다 조금 작은 꼬마 손님.',s:0,
+  t:'A small child (smaller than the other characters, about 1.7 heads tall) with a yellow cap, red top and shorts, walking cheerfully. 2 walking frames.'},
+ {id:'visitor_cyclist',c:'people',n:'손님: 자전거 여행자',f:'chr',px:'16x20',cnt:'2프레임',d:'자전거를 끄는 여행자(자전거는 걸어서 끌고 가요).',s:0,
+  t:'A cyclist with a green helmet, walking while pushing a small old-fashioned bicycle beside them. 2 walking frames.'},
+ /* ---- 동물 · 곤충 ---- */
+ {id:'chicken',c:'animal',n:'닭',f:'ani',px:'12x11',cnt:'2프레임 (걷기/쪼기)',d:'밭 주변을 돌아다니는 흰 닭.',s:0,
+  t:'A chubby white chicken with a red comb, a small orange beak and orange legs. 2 frames: standing and pecking down.'},
+ {id:'cow',c:'animal',n:'소',f:'ani',px:'22x16',cnt:'2프레임 (걷기)',d:'목장 주변의 얼룩소.',s:0,
+  t:'A cute black-and-white spotted dairy cow with a pink nose, small horns and four short legs. 2 walking frames.'},
+ {id:'butterfly',c:'animal',n:'나비',f:'ani',px:'8x6',cnt:'날개 2프레임 · 색 4종',d:'꽃밭 주변을 나는 나비.',s:0,
+  t:'A tiny butterfly seen from above with two wings. 2 frames: wings open and wings half-closed. Make versions in pale yellow, pink, light blue and white.'},
+ {id:'firefly',c:'animal',n:'반딧불',f:'fx',px:'4x4',cnt:'1장',d:'여름 밤에 깜빡이는 작은 불빛.',s:0,
+  t:'A single firefly light: a tiny glowing pale-yellow dot with a soft 4-pixel cross-shaped glow around it. Keep the glow made of a few hard pixels, no blur.'},
+ /* ---- 아이콘 ---- */
+ {id:'ic_coin',c:'icon',n:'코인',f:'ico',px:'8x8',cnt:'1장',d:'상단 자원 칸의 코인.',s:0,t:'A round gold coin with a lighter inner ring and a tiny sparkle.'},
+ {id:'ic_wood',c:'icon',n:'나무 (통나무)',f:'ico',px:'8x8',cnt:'1장',d:'나무 자원.',s:0,t:'A short log seen from the cut end: brown bark ring and a lighter wood center with tree rings.'},
+ {id:'ic_grain',c:'icon',n:'곡식',f:'ico',px:'8x8',cnt:'1장',d:'곡식 자원.',s:0,t:'A wheat ear: golden grain kernels on a short stem with two small leaves.'},
+ {id:'ic_stone',c:'icon',n:'돌',f:'ico',px:'8x8',cnt:'1장',d:'돌 자원.',s:0,t:'A grey rounded stone with a lighter top-left highlight and a darker bottom shade.'},
+ {id:'ic_flour',c:'icon',n:'밀가루',f:'ico',px:'8x8',cnt:'1장',d:'방앗간 가공품.',s:0,t:'A small white flour sack tied at the top with a rope, with a little cream-colored flour spilling.'},
+ {id:'ic_bread',c:'icon',n:'빵',f:'ico',px:'8x8',cnt:'1장',d:'빵집 가공품.',s:0,t:'A round golden-brown loaf of bread with three diagonal score cuts on top.'},
+ {id:'ic_milk',c:'icon',n:'우유',f:'ico',px:'8x8',cnt:'1장',d:'목장 가공품.',s:0,t:'A milk bottle: white milk, a blue cap, a thin blue band on the glass.'},
+ {id:'ic_cheese',c:'icon',n:'치즈',f:'ico',px:'8x8',cnt:'1장',d:'치즈공방 가공품.',s:0,t:'A wedge of yellow cheese with a few round holes and a darker rind.'},
+ {id:'ic_heart',c:'icon',n:'하트 (만족도·호감)',f:'ico',px:'8x8',cnt:'1장',d:'만족도와 주민 호감 표시.',s:0,t:'A pink heart with a lighter highlight at the upper-left.'},
+ {id:'ic_star',c:'icon',n:'별 (평점)',f:'ico',px:'8x8',cnt:'1장',d:'마을 평점 표시.',s:0,t:'A five-point yellow star with a lighter highlight and an orange edge shade.'},
+ {id:'ic_flower',c:'icon',n:'꽃 (관광)',f:'ico',px:'8x8',cnt:'1장',d:'관광 점수 표시.',s:0,t:'A small pink five-petal flower with a yellow center and a green stem with one leaf.'},
+ {id:'ic_beauty',c:'icon',n:'잎사귀 (미관)',f:'ico',px:'8x8',cnt:'1장',d:'마을 미관 점수 표시.',s:0,t:'A single green leaf with a lighter center vein and a short brown stem.'},
+ {id:'ic_petal',c:'icon',n:'계절 아이콘: 봄 (꽃잎)',f:'ico',px:'8x8',cnt:'1장',d:'상단 계절 표시 (봄).',s:0,t:'A pink flower with petals and a yellow center, with two small green leaves below.'},
+ {id:'ic_sun',c:'icon',n:'계절 아이콘: 여름 (해)',f:'ico',px:'8x8',cnt:'1장',d:'상단 계절 표시 (여름).',s:0,t:'A bright yellow sun with a round face and short rays around it.'},
+ {id:'ic_leaf',c:'icon',n:'계절 아이콘: 가을 (단풍)',f:'ico',px:'8x8',cnt:'1장',d:'상단 계절 표시 (가을).',s:0,t:'An orange maple leaf with a brown stem.'},
+ {id:'ic_snow',c:'icon',n:'계절 아이콘: 겨울 (눈)',f:'ico',px:'8x8',cnt:'1장',d:'상단 계절 표시 (겨울).',s:0,t:'A light-blue snowflake with six arms.'},
+ {id:'ic_hand',c:'icon',n:'도구: 둘러보기 (손)',f:'ico',px:'16x16',cnt:'1장',d:'하단 도구 버튼의 손 모양.',s:0,t:'A cute cartoon white glove hand with a pointing index finger, cream glove, dark outline.'},
+ {id:'ic_axe',c:'icon',n:'도구: 벌목 (도끼)',f:'ico',px:'16x16',cnt:'1장',d:'하단 도구 버튼의 도끼.',s:0,t:'A small woodcutter axe with a brown wooden handle and a grey steel blade, tilted.'},
+ {id:'ic_demo',c:'icon',n:'도구: 철거 (X)',f:'ico',px:'16x16',cnt:'1장',d:'하단 도구 버튼의 철거 표시.',s:0,t:'A bold red X cross with rounded ends and a lighter highlight.'},
+ {id:'ic_bad',c:'icon',n:'길 연결 필요 배지 (!)',f:'ico',px:'10x10',cnt:'1장',d:'길과 이어지지 않은 건물 위에 뜨는 표시.',s:0,t:'A red round badge with a thick white outline and a white exclamation mark in the middle (the only symbol allowed).'},
+ {id:'ic_arrow',c:'icon',n:'안내 화살표',f:'ico',px:'10x12',cnt:'1장',d:'첫 집 자리를 알려주는 노란 아래 화살표.',s:0,t:'A chunky yellow downward arrow with a dark plum outline and a lighter highlight, pointing down.'},
+ {id:'ic_ask',c:'icon',n:'주민 부탁 말풍선',f:'ico',px:'14x12',cnt:'1장',d:'부탁이 있는 집 위에 뜨는 말풍선.',s:0,t:'A white oval speech bubble with a small tail at the bottom-left and three pink dots inside.'},
+ /* ---- 날씨 · 효과 ---- */
+ {id:'fx_rain',c:'fx',n:'빗방울',f:'fx',px:'2x5',cnt:'1장',d:'비 오는 날 떨어지는 빗줄기.',s:0,t:'A thin slanted light-blue raindrop streak, 5 pixels long.'},
+ {id:'fx_petal',c:'fx',n:'벚꽃잎',f:'fx',px:'3x3',cnt:'2색',d:'봄에 날리는 꽃잎.',s:0,t:'A tiny cherry blossom petal. Make 2 colors: pink and near-white.'},
+ {id:'fx_sparkle',c:'fx',n:'여름 반짝임',f:'fx',px:'2x2',cnt:'1장',d:'여름 햇빛 반짝이는 입자.',s:0,t:'A tiny pale-yellow sparkle dot, 2 pixels wide.'},
+ {id:'fx_leaf',c:'fx',n:'낙엽',f:'fx',px:'3x2',cnt:'3색',d:'가을에 떨어지는 낙엽.',s:0,t:'A tiny falling leaf, 3 pixels wide. Make 3 colors: orange, red and yellow.'},
+ {id:'fx_snow',c:'fx',n:'눈송이',f:'fx',px:'2x2',cnt:'1장',d:'겨울에 내리는 눈.',s:0,t:'A tiny white snow dot, 2 pixels wide.'},
+ {id:'fx_smoke',c:'fx',n:'굴뚝 연기',f:'fx',px:'4x4',cnt:'3단계',d:'집 굴뚝에서 올라가는 연기.',s:0,t:'A small puff of smoke in light grey-white. Make 3 growth stages: tiny, small, medium, getting more transparent-looking (use dithered pixels, not alpha).'},
+ {id:'fx_glow',c:'fx',n:'창문·가로등 불빛',f:'fx',px:'32x32',cnt:'1장',d:'밤에 번지는 따뜻한 빛. 부드러운 원형 빛(이것만 부드러운 그라데이션 허용).',s:0,
+  t:'A soft round warm-orange light glow, brightest in the center (pale yellow) fading to fully transparent at the edge. This is the only sprite where smooth gradient is allowed.'}
+];
+
+
+var CELL={
+ tile:'Each cell contains ONE flat isometric ground tile: ONLY the top surface, a perfect diamond (rhombus) with width exactly twice its height, about 85% of the cell width, centered in the cell. IMPORTANT: no side faces, no soil or dirt edge, no thickness, no block or slab look, no 3D cube; the diamond is a flat surface seen from above at an angle. No outline around the diamond. Nothing may stick out past the diamond edges (no grass blades, flowers or leaves crossing the border); everything stays inside. The texture runs right up to the diamond edge so copies placed side by side look seamless. Game size per tile 32x16 px.',
+ face:'Each cell contains ONE vertical cliff side face of a raised ground block, drawn as a flat parallelogram in isometric 2:1 angle with a grass lip on top and brown-grey rock below. Game size per face 16x16 px.',
+ bld:'Each cell contains ONE object in isometric 3/4 view (2:1 dimetric) standing on an invisible diamond footprint, base at the bottom center of the cell, a tiny soft oval shadow only, no ground tile. Game size per sprite 32x32 px.',
+ chr:'Each cell contains ONE tiny chibi character (about 2 heads tall, dot eyes, rosy cheeks) in 3/4 view facing down-right, simple readable silhouette. Game size per sprite 14x20 px.',
+ ani:'Each cell contains ONE small chunky animal or insect, side/3-quarter view facing right. Game size per sprite about 12x11 to 22x16 px.',
+ ico:'Each cell contains ONE small icon, front view, centered, bold simple shapes, 3 shades plus the dark plum outline. Game size per icon 8x8 px.',
+ fx:'Each cell contains ONE tiny effect particle of 3 to 12 pixels, centered. Game size per particle 2x2 to 4x4 px.'
+};
+function many(a,n){var r=[];for(var i=1;i<=n;i++)r.push(a.replace('#',i));return r}
+var SHEETS=[
+ {sheet:1,id:'sheet_grass',c:'ground',n:'시트: 풀밭 6종',d:'풀밭 변형 6개를 한 줄에, 봄·여름·가을·겨울을 네 줄로.',type:'tile',rows:'season',px:'칸당 32x16',
+  common:'Meadow grass ground. All 6 columns share the same base color per row; they differ only in the positions of a few small grass tufts and dots. Keep it calm, low contrast and subtle, because buildings will stand on it. Row 1 spring: light fresh green (#93d36b), only 2 or 3 tiny pink or white flowers. Row 2 summer: deeper saturated green (#5cb85c), only 2 or 3 tiny yellow, red or white flowers. Row 3 autumn: golden yellow-olive dry grass (#b9c24e), NOT brown or dirt-colored, only 2 or 3 small fallen orange leaves. Row 4 winter: white snow with pale blue shadows, only 2 or 3 small grass tips poking out of the snow.',
+  cols:many('grass tile, variation # of 6',6)},
+ {sheet:1,id:'sheet_water',c:'ground',n:'시트: 물 · 물가 6종',d:'물 가운데, 물가 한 면, 물가 두 면 모서리를 각각 2프레임으로.',type:'tile',rows:'season',px:'칸당 32x16',
+  cols:['open stream water, frame A (blue water with light ripple lines and sparkles; winter: partly frozen)','open stream water, frame B (ripple lines shifted a few pixels)','water with a sandy shore strip along the upper-left edge and a white foam line, frame A','same, frame B (foam shifted)','water with a sandy shore along the upper-left and upper-right edges forming a corner, frame A','same, frame B (foam shifted)']},
+ {sheet:1,id:'sheet_road',c:'ground',n:'시트: 흙길 5모양',d:'직선, 꺾임, T자, 사거리, 끝 칸.',type:'tile',rows:'season',px:'칸당 32x16',
+  cols:['dirt road straight, from the lower-left edge to the upper-right edge, packed light-brown earth with pebbles and grass tufts on both sides','dirt road corner, enters from the lower-left edge and leaves through the lower-right edge, rounded inner corner','dirt road T junction, paths to the lower-left, upper-right and lower-right edges','dirt road four-way crossing, paths to all four edges, slightly worn round center','dirt road dead end, path comes from the lower-left edge and ends in a rounded patch']},
+ {sheet:1,id:'sheet_stone',c:'ground',n:'시트: 돌길 5모양',d:'직선, 꺾임, T자, 사거리, 끝 칸.',type:'tile',rows:'season',px:'칸당 32x16',
+  cols:['cobblestone path straight, neat grey-beige flagstones in an offset pattern from the lower-left edge to the upper-right edge, grass tufts at both sides','cobblestone path corner, lower-left edge to lower-right edge','cobblestone path T junction, lower-left, upper-right and lower-right edges','cobblestone path four-way crossing','cobblestone path dead end from the lower-left edge']},
+ {sheet:1,id:'sheet_field_hill',c:'ground',n:'시트: 밭 + 언덕 윗면',d:'밭 1종과 언덕 윗면 3종.',type:'tile',rows:'season',px:'칸당 32x16',
+  cols:['farm field with 4 neat rows of tilled brown soil (spring: tiny sprouts; summer: tall green crops with white flowers; autumn: golden wheat; winter: bare soil under light snow)','flat top of a raised hill, a slightly drier yellow-green grass tile with a few grey pebbles, variation 1','flat top of a raised hill, variation 2','flat top of a raised hill, variation 3']},
+ {sheet:1,id:'sheet_cliff',c:'ground',n:'시트: 언덕 옆면 4종',d:'왼쪽 면, 오른쪽 면(어둡게), 계단 있는 왼쪽·오른쪽 면.',type:'face',rows:'season',px:'칸당 16x16',
+  cols:['left front cliff face, lit side, lighter, sloping down toward the lower-left, grass lip on top','right front cliff face, shadow side, darker, sloping down toward the lower-right, grass lip on top','left cliff face with a small stone staircase of 4 to 5 beige steps in the middle','right cliff face (darker) with a small stone staircase in the middle']},
+ {sheet:1,id:'sheet_bridge_fence',c:'ground',n:'시트: 다리 2종 + 울타리 5종',d:'나무 다리 두 방향과 울타리 다섯 모양.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['small wooden plank bridge running from lower-left to upper-right, railings with posts','small wooden plank bridge running from upper-left to lower-right, railings with posts','wooden fence, a single post alone','wooden fence straight run from lower-left to upper-right with a post in the center','wooden fence straight run from upper-left to lower-right with a post in the center','wooden fence corner joining two directions','wooden fence end piece']},
+ {sheet:1,id:'sheet_house',c:'bld',n:'시트: 집 8종 (모양이 다른 집)',d:'게임에서 집마다 번호를 정해 계속 같은 모양으로 보여요. 문은 7시 방향(왼쪽 앞면) 한 방향만. 5시 방향은 게임에서 좌우로 뒤집어요.',type:'bld',rows:'season',px:'칸당 32x32',
+  common:'Cozy countryside village HOUSES, each column is a clearly DIFFERENT house design (different silhouette, size, roof shape and wall material, not just a different roof color). The same design stays in the same column in all 4 rows, only the season changes. IMPORTANT: every house has exactly ONE door, on its LEFT-front wall (the wall facing the lower-left, the 7 o\'clock direction), and the door bottom sits near the bottom of the sprite so a road can reach it. The right-front wall has windows only, no door. Lighting is soft and even from above so the sprite still looks natural when mirrored left-to-right. Each house stands on a small garden patch that fits inside a one-tile diamond footprint. Season styling: row 1 spring has pink blossoms and fresh green; row 2 summer has lush green and flowers; row 3 autumn has golden and orange leaves; row 4 winter has snow on the roof, bare trees and small icicles.',
+  cols:['house 1: small cottage, cream plaster walls, timber frame, steep red tiled roof, brick chimney with smoke','house 2: two-story house, light grey walls, blue slate roof, small balcony','house 3: long low house with a thatched straw roof, round warm walls','house 4: stone chimney house in grey stone walls with an attached small wooden shed','house 5: tall narrow house with a green roof and a round attic window','house 6: L-shaped house with an orange roof and two small gables','house 7: wide house with a covered wooden porch, yellow walls, short wooden fence in front','house 8: tiny log cabin, brown logs, mossy green roof, firewood stack at the side']},
+ {sheet:1,id:'sheet_home',c:'bld',n:'시트: 생활 건물 3종',d:'우물, 시장, 찻집. 집은 따로 \'집 8종\' 시트에서 만들어요.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['round stone water well with two posts, a small brown shingled roof, rope and bucket','farmers market stall with red-and-white striped awning, wooden counter with fruit and vegetable crates (no text)','small tea house, mint-green walls, brown roof, blue-and-white striped awning, big window, outdoor table with two chairs']},
+ {sheet:1,id:'sheet_work',c:'bld',n:'시트: 생산 건물 5종',d:'벌목소, 채석장, 헛간, 풍차 몸통, 방앗간.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['lumberjack hut with a low brown roof, stacks of logs, chopping block with an axe','stone quarry with a pile of grey boulders, cut stone blocks, a cart and a pickaxe','red barn with white trim and white X on the double door, grey roof, hay bale','stone windmill body WITHOUT blades, tapered round tower, brown cone roof with a small hub on top','watermill, stone building with brown roof and a big wooden waterwheel on the right dipping into a little stream']},
+ {sheet:1,id:'sheet_shop',c:'bld',n:'시트: 가공·기타 건물 4종',d:'빵집, 치즈공방, 우체국, 마을 입구 문.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['small bakery, warm cream walls, orange roof, chimney with smoke, shop window showing bread loaves (no text)','small cheese dairy, white walls, blue roof, yellow cheese-wheel picture sign, two metal milk cans beside it','tiny village post office, cream walls, red roof, white envelope picture sign, red mailbox on a post','wooden village entrance gate, two thick posts with golden lantern tops and a crossbeam, a small cream sign board with a house picture, clear opening between the posts']},
+ {sheet:1,id:'sheet_deco',c:'deco',n:'시트: 꾸미기 5종',d:'꽃밭, 가로등, 벤치, 바위, 분수.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['small flower bed with 8 to 9 colorful flowers (autumn: chrysanthemums; winter: snow-covered with a few hardy flowers)','old-fashioned iron street lamp with a glass lantern glowing warm yellow','wooden park bench with dark iron legs','cluster of two or three big rounded grey boulders with moss','round stone plaza fountain with light blue water and a central spray (winter: frozen with ice, no spray)']},
+ {sheet:1,id:'sheet_trees',c:'deco',n:'시트: 나무 5종',d:'둥근 나무 3종, 소나무 2종.',type:'bld',rows:'season',px:'칸당 32x32',
+  cols:['round leafy tree, puffy crown of 3-4 foliage bumps, short brown trunk, crown shape variation 1 (spring: fresh green with pink blossoms; summer: deep green; autumn: orange, red and yellow; winter: bare branches with snow)','round leafy tree, crown shape variation 2','round leafy tree, crown shape variation 3','pine tree with 3 stacked triangular tiers of dark green needles, variation 1 (winter: thick snow on tiers)','pine tree, slightly taller, variation 2']},
+ {sheet:1,id:'sheet_villager',c:'people',n:'시트: 주민 (옷색 7종 × 걷기 2프레임)',d:'계절과 상관없이 한 번만 만들면 돼요. 한 줄이 옷 색 하나.',type:'chr',rows:[{n:'red shirt, dark brown hair'},{n:'blue shirt, light brown hair'},{n:'yellow shirt, black hair'},{n:'green shirt, orange-brown hair'},{n:'purple shirt, dark brown hair'},{n:'pink shirt, light brown hair'},{n:'teal shirt, black hair'}],px:'칸당 14x20',
+  cols:['walking frame 1 (left foot forward)','walking frame 2 (right foot forward)'],common:'A friendly village resident in a simple shirt, dark trousers and small brown shoes, short hair. Same body and face in every row; only shirt and hair colors change.'},
+ {sheet:1,id:'sheet_visitors',c:'people',n:'시트: 손님 6종 × 걷기 2프레임',d:'한 줄이 손님 한 종류.',type:'chr',rows:[{n:'backpacker with a big rolled-sleeping-bag backpack, cream wide hat, scarf'},{n:'painter with a blue beret, paint-spotted smock, small wooden palette'},{n:'photographer with a dark flat cap, pocket vest, camera on the neck'},{n:'kind grandmother with a white bun, purple shawl, long skirt, wooden cane'},{n:'small child, about 1.7 heads tall, yellow cap, red top, shorts'},{n:'cyclist with a green helmet pushing a small old-fashioned bicycle beside'}],px:'칸당 14x20 (꼬마 12x16)',
+  cols:['walking frame 1','walking frame 2']},
+ {sheet:1,id:'sheet_animals',c:'animal',n:'시트: 닭 · 소 · 나비',d:'한 줄이 동물 하나, 2프레임.',type:'ani',rows:[{n:'chubby white chicken with a red comb, orange beak and legs (frame 1 standing, frame 2 pecking down)'},{n:'cute black-and-white spotted dairy cow, pink nose, small horns (two walking frames)'},{n:'tiny pale-yellow butterfly seen from above (wings open, wings half-closed)'},{n:'tiny pink butterfly seen from above (wings open, wings half-closed)'},{n:'tiny light-blue butterfly seen from above (wings open, wings half-closed)'},{n:'tiny white butterfly seen from above (wings open, wings half-closed)'}],px:'칸당 12x11 ~ 22x16',
+  cols:['frame 1','frame 2']},
+ {sheet:1,id:'sheet_icon_res',c:'icon',n:'시트: 자원 아이콘 8종',d:'코인, 나무, 곡식, 돌, 밀가루, 빵, 우유, 치즈.',type:'ico',rows:[{n:'resource icons'}],px:'칸당 8x8',
+  cols:['round gold coin with a lighter inner ring and a sparkle','short log seen from the cut end with tree rings','wheat ear with golden kernels and two small leaves','grey rounded stone with a top-left highlight','small white flour sack tied with a rope','round golden-brown loaf of bread with three score cuts','milk bottle with white milk and a blue cap','wedge of yellow cheese with holes and a darker rind']},
+ {sheet:1,id:'sheet_icon_ui',c:'icon',n:'시트: 상태 · 계절 아이콘 8종',d:'하트, 별, 꽃, 잎, 봄·여름·가을·겨울 표시.',type:'ico',rows:[{n:'status and season icons'}],px:'칸당 8x8',
+  cols:['pink heart with a highlight','five-point yellow star with orange edge','small pink five-petal flower with yellow center and green stem','single green leaf with a center vein','pink spring blossom with two small leaves','bright yellow sun with short rays','orange maple leaf with a brown stem','light-blue six-arm snowflake']},
+ {sheet:1,id:'sheet_icon_tool',c:'icon',n:'시트: 도구 · 표시 아이콘 6종',d:'손, 도끼, 철거 X, 느낌표 배지, 안내 화살표, 부탁 말풍선.',type:'ico',rows:[{n:'tool and marker icons'}],px:'칸당 10~16px',
+  cols:['cute cartoon white glove hand with a pointing index finger','small woodcutter axe with a brown handle and grey blade','bold red X cross with rounded ends','red round badge with a thick white outline and a white exclamation mark','chunky yellow downward arrow with a dark plum outline','white oval speech bubble with a small tail and three pink dots inside']},
+ {sheet:1,id:'sheet_fx',c:'fx',n:'시트: 날씨 입자 8종',d:'빗방울, 꽃잎 2색, 반짝임, 낙엽 3색, 눈.',type:'fx',rows:[{n:'weather particles'}],px:'칸당 2x2 ~ 4x4',
+  cols:['thin slanted light-blue raindrop streak','tiny pink cherry blossom petal','tiny near-white cherry blossom petal','tiny pale-yellow sparkle dot','tiny orange falling leaf','tiny red falling leaf','tiny yellow falling leaf','tiny white snow dot']}
+];
+function sheetPrompt(sh){
+ var C=sh.cols.length,seas=(sh.rows==='season'),R=seas?4:sh.rows.length;
+ var st=(sh.type==='tile'||sh.type==='face')?STYLE.replace('A 1-pixel dark plum outline (#3a2630) around objects. ','No outline. ').replace('left faces lighter, right faces darker. ',''):STYLE;
+ var t=st+'\n\nTask: draw ONE sprite sheet image arranged as a strict grid of '+R+' rows x '+C+' columns ('+(R*C)+' equal square cells). Leave a clear gap of solid magenta #FF00FF between all cells. No grid lines, no borders, no labels, no numbers, no text. Every cell holds exactly one sprite, centered, never touching the cell edge. Same art style and same camera angle in every cell. Suggested image aspect ratio '+C+':'+R+'.';
+ if(sh.common)t+='\n\nCommon design: '+sh.common;
+ t+='\n\nCell content: '+CELL[sh.type];
+ t+='\n\nColumns, left to right:\n'+sh.cols.map(function(c,i){return (i+1)+'. '+c}).join('\n');
+ if(seas){
+  t+='\n\nRows, top to bottom (the SAME designs in every row, only the season palette and seasonal details change):\n'+SEASONS.map(function(s,i){return 'Row '+(i+1)+' = '+s.k+': '+s.d}).join('\n');
+ }else{
+  t+='\n\nRows, top to bottom:\n'+sh.rows.map(function(r,i){return 'Row '+(i+1)+' = '+r.n}).join('\n');
+ }
+ return t+'\n\n'+BG+'\n\nSave name: '+sh.id+'.png';
+}
+
+var state={mode:'sheet',season:'spring',cat:'all',q:'',done:{},open:{}};
+try{var sv=localStorage.getItem('mongle-sprites-done');if(sv)state.done=JSON.parse(sv)||{}}catch(e){}
+if(!state.done.__seed1){state.done.__seed1=1;state.done.sheet_grass=1;saveDone()}
+function saveDone(){try{localStorage.setItem('mongle-sprites-done',JSON.stringify(state.done))}catch(e){}}
+
+function seasonObj(){return SEASONS.filter(function(s){return s.k===state.season})[0]}
+function fileName(it){return it.sheet?it.id+'.png':it.id+(it.s?'_'+state.season:'')+'.png'}
+function cardKey(it){return it.sheet?it.id:it.id+(it.s?'_'+state.season:'')}
+function promptOf(it){
+ if(it.sheet)return sheetPrompt(it);
+ var f=FMT[it.f](it.px);
+ var se=it.s?('\nSeason: '+seasonObj().d+'.'):'';
+ return STYLE+'\n\nSubject: '+it.t+se+'\n\n'+f+'\n\nSave name: '+fileName(it);
+}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},1400)}
+function copy(text,msg){
+ function ok(){toast(msg||'복사했어요')}
+ function fb(){var ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('복사하지 못했어요. 글자를 길게 눌러 직접 복사해 주세요')}document.body.removeChild(ta)}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fb)}else fb();
+}
+function visible(){
+ var q=state.q.trim().toLowerCase();
+ return (state.mode==='sheet'?SHEETS:ITEMS).filter(function(it){
+  if(state.cat!=='all'&&it.c!==state.cat)return false;
+  if(q&&(it.n+' '+it.id+' '+it.d).toLowerCase().indexOf(q)<0)return false;
+  return true});
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+function render(){
+ var list=visible(),g=$('grid');g.innerHTML='';
+ list.forEach(function(it){
+  var cardId=cardKey(it);
+  var card=el('div','card'+(state.done[cardId]?' done':''));
+  var h=el('h3');h.appendChild(el('span','',it.n));h.appendChild(el('small','',it.sheet?it.px:it.px+' px'));card.appendChild(h);
+  var m=el('div','meta');m.appendChild(document.createTextNode('파일명 '));m.appendChild(el('code','',fileName(it)));m.appendChild(document.createTextNode(' · '+(it.sheet?(it.cols.length+'열 × '+(it.rows==='season'?4:it.rows.length)+'행'+(it.rows==='season'?' (위부터 봄·여름·가을·겨울)':'')):it.cnt+(it.s?' · '+seasonObj().n+' 버전':''))));card.appendChild(m);
+  card.appendChild(el('div','desc',it.d));
+  var pr=el('div','pr'+(state.open[cardId]?' open':''),promptOf(it));card.appendChild(pr);
+  var more=el('button','more',state.open[cardId]?'접기':'프롬프트 전체 보기');more.onclick=function(){state.open[cardId]=!state.open[cardId];render()};card.appendChild(more);
+  var a=el('div','acts');
+  var b1=el('button','btn','프롬프트 복사');b1.onclick=function(){copy(promptOf(it),'프롬프트를 복사했어요')};a.appendChild(b1);
+  var b2=el('button','btn sub2','파일명 복사');b2.onclick=function(){copy(fileName(it),'파일명을 복사했어요')};a.appendChild(b2);
+  var b3=el('button','btn '+(state.done[cardId]?'ok':'sub2'),state.done[cardId]?'완료 ✓':'완료');b3.onclick=function(){if(state.done[cardId])delete state.done[cardId];else state.done[cardId]=1;saveDone();render()};a.appendChild(b3);
+  var b4=el('button','btn sub2','그림 미리보기');var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;
+  b4.onclick=function(){inp.click()};a.appendChild(b4);a.appendChild(inp);card.appendChild(a);
+  var pv=el('div','pv');var im=document.createElement('img');im.alt=it.n+' 미리보기';var sp=el('span','','');pv.appendChild(im);pv.appendChild(sp);card.appendChild(pv);
+  inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(f);im.dataset.u=u;im.src=u;im.onload=function(){sp.textContent=f.name+' · '+im.naturalWidth+'x'+im.naturalHeight+' px (이 화면에서만 보여요)'};pv.classList.add('show')};
+  g.appendChild(card);
+ });
+ $('empty').hidden=list.length>0;
+ var total=list.length,dn=list.filter(function(it){return state.done[cardKey(it)]}).length;
+ $('cnt').textContent=total+'개 · 완료 '+dn;
+}
+function syncMode(){$('seasonRow').hidden=(state.mode==='sheet')}
+function buildChips(){
+ var mc=$('modeChips');[['sheet','시트로 한 번에 (계절 4줄)'],['single','한 장씩']].forEach(function(m){var b=el('button','chip'+(m[0]===state.mode?' on':''),m[1]);b.onclick=function(){state.mode=m[0];[].forEach.call(mc.children,function(c){c.classList.remove('on')});b.classList.add('on');syncMode();render()};mc.appendChild(b)});
+ var sc=$('seasonChips');SEASONS.forEach(function(s){var b=el('button','chip'+(s.k===state.season?' on':''),s.n);b.onclick=function(){state.season=s.k;[].forEach.call(sc.children,function(c){c.classList.remove('on')});b.classList.add('on');render()};sc.appendChild(b)});
+ var cc=$('catChips');var all=[{k:'all',n:'전체'}].concat(CATS);
+ all.forEach(function(c){var b=el('button','chip'+(c.k===state.cat?' on':''),c.n);b.onclick=function(){state.cat=c.k;[].forEach.call(cc.children,function(x){x.classList.remove('on')});b.classList.add('on');render()};cc.appendChild(b)});
+}
+$('styleBox').textContent=STYLE+'\n\n'+BG;
+$('copyStyle').onclick=function(){copy(STYLE+'\n\n'+BG,'스타일 문장을 복사했어요')};
+$('q').addEventListener('input',function(e){state.q=e.target.value;render()});
+$('copyAll').onclick=function(){var l=visible();if(!l.length)return;copy(l.map(function(it){return '### '+it.n+' ('+fileName(it)+')\n'+promptOf(it)}).join('\n\n----------\n\n'),l.length+'개 프롬프트를 복사했어요')};
+$('copyNames').onclick=function(){var l=visible();if(!l.length)return;copy(l.map(function(it){return fileName(it)+'\t'+it.n+'\t'+it.px}).join('\n'),'파일명 목록을 복사했어요')};
+$('copyJson').onclick=function(){var l=visible(),out=[],old=state.season;
+ l.forEach(function(it){if(it.sheet||!it.s)out.push({file:fileName(it),name:it.n,size:it.px,prompt:promptOf(it)});else SEASONS.forEach(function(s){state.season=s.k;out.push({file:fileName(it),name:it.n,size:it.px,prompt:promptOf(it)})})});
+ state.season=old;copy(JSON.stringify(out,null,1),out.length+'개를 JSON으로 복사했어요')};
+buildChips();syncMode();render();
+})();
+</script>
+</body>
+</html>
