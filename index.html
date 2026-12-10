@@ -116,6 +116,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 #cfText .ci img{width:12px;height:12px;image-rendering:pixelated}
 .cfb{display:flex;gap:6px;flex:none}
 .cfb button{border:2px solid var(--edge2);border-radius:10px;padding:8px 12px;font-size:15px;box-shadow:0 2px 0 var(--edge2);background:var(--paper2)}
+#cfShape,#cfRot{background:#ffe9b8;border-color:#d99a2b}
 #cfYes{background:#cfeaa5;border-color:#4fa34a;min-width:62px}
 #info h3{margin:0 0 3px;font-weight:400;font-size:16px}
 #info p{margin:1px 0}
@@ -198,7 +199,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 </div>
 
 <div id="info" class="panel"></div>
-<div id="confirm" class="panel" role="dialog" aria-label="건설 확인"><div id="cfText"></div><div class="cfb"><button id="cfNo">취소</button><button id="cfYes">짓기</button></div></div>
+<div id="confirm" class="panel" role="dialog" aria-label="건설 확인"><div id="cfText"></div><div class="cfb"><button id="cfShape" style="display:none">모양</button><button id="cfRot" style="display:none">↔ 방향</button><button id="cfNo">취소</button><button id="cfYes">짓기</button></div></div>
 <div id="dock"><div id="bar"></div><div id="tabs"></div></div>
 <div id="side"><button class="cb" id="bReq">부탁<i id="nReq"></i></button><button class="cb" id="bOrd">주문<i id="nOrd"></i></button><button class="cb" id="bCon">대회<i id="nCon"></i></button><button class="cb" id="bDex">도감</button></div>
 <div id="toast"></div>
@@ -793,7 +794,7 @@ function computeWmask(){computeHeights();
 let saveDirty=false,lastSave=0;
 function save(){
  try{
-  const o={v:1,terr:Array.from(S.terr),bld:Array.from(S.bld),coin:S.coin,wood:S.wood,grain:S.grain,stone:S.stone,flour:S.flour,bread:S.bread,milk:S.milk,cheese:S.cheese,aff:S.aff,reqs:S.reqs,reqDone:S.reqDone,orders:S.orders,ordersDone:S.ordersDone,zones:S.zones,contest:S.contest,contestKey:S.contestKey,trophies:S.trophies,dex:S.dex,dexRew:S.dexRew,visitors:S.visitors,time:S.time,qi:S.qi,speed:S.speed,welcomed:S.welcomed};
+  const o={v:1,terr:Array.from(S.terr),bld:Array.from(S.bld),coin:S.coin,wood:S.wood,grain:S.grain,stone:S.stone,flour:S.flour,bread:S.bread,milk:S.milk,cheese:S.cheese,aff:S.aff,reqs:S.reqs,reqDone:S.reqDone,orders:S.orders,ordersDone:S.ordersDone,zones:S.zones,contest:S.contest,contestKey:S.contestKey,trophies:S.trophies,dex:S.dex,dexRew:S.dexRew,visitors:S.visitors,time:S.time,qi:S.qi,speed:S.speed,welcomed:S.welcomed,hv:S.hv||{}};
   localStorage.setItem(KEY,JSON.stringify(o));saveDirty=false;
  }catch(e){}
 }
@@ -807,6 +808,7 @@ function loadSave(){
   s.zones=typeof o.zones==='number'?o.zones:511;if(o.contest&&typeof o.contest==='object')s.contest=o.contest;if(typeof o.contestKey==='number')s.contestKey=o.contestKey;if(Array.isArray(o.trophies))s.trophies=o.trophies;
   if(o.dex&&typeof o.dex==='object')for(const k in s.dex)if(Array.isArray(o.dex[k]))s.dex[k]=o.dex[k];if(o.dexRew&&typeof o.dexRew==='object')s.dexRew=o.dexRew;
   s.qi=clamp(o.qi|0,0,QUESTS.length);s.speed=o.speed===2?2:1;s.welcomed=!!o.welcomed;
+  if(o.hv&&typeof o.hv==='object')s.hv=o.hv;
   if(!isRoad(s.bld[GI]))s.bld[GI]=B_ROAD;
   return s;
  }catch(e){return null}
@@ -910,15 +912,21 @@ function addDraft(tool,x,y,quiet){
  const err=checkPlace(tool,x,y,{noCost:true,virt:tool==='bridge'?draft.set:null});
  if(err){if(!quiet){toast(err);sfx.err()}return err}
  const need=draftCost(tool,draft.tiles.length+1);for(const k in need)if(S[k]<need[k]){if(!quiet){toast('자원이 부족해요');sfx.err()}return '자원이 부족해요'}
+ if(tool==='house'){(draft.vars||(draft.vars={}))[i]=houseDef(x,y)}
  draft.tiles.push(i);draft.set.add(i);beep(440+Math.min(12,draft.tiles.length)*30,.03,'square',.02);updateConfirm();return null;
 }
+function houseCycle(i,rot){
+ if(!draft||draft.tool!=='house'||!draft.vars||!draft.vars[i])return;
+ const v=draft.vars[i];if(rot)v.f^=1;else v.d=(v.d+1)%8;sfx.place&&beep(rot?520:660,.04,'square',.03);
+}
+function houseCycleAll(rot){if(draft&&draft.tool==='house')for(const i of draft.tiles)houseCycle(i,rot)}
 function removeDraft(i){if(!draft||!draft.set.has(i))return;draft.set.delete(i);draft.tiles=draft.tiles.filter(v=>v!==i);if(!draft.tiles.length)draft=null;updateConfirm()}
 function cancelDraft(){draft=null;updateConfirm()}
 function confirmDraft(){
  if(!draft)return;const d=draft;draft=null;needSnap=true;
- const m=S.muted;S.muted=true;let ok=0,fail=0;
+ const m=S.muted;S.muted=true;let ok=0,fail=0;draftVars=d.vars||null;
  for(const i of d.tiles){if(place(d.tool,i%W,(i/W)|0,true))ok++;else fail++}
- S.muted=m;
+ S.muted=m;draftVars=null;
  if(ok){d.tool==='demolish'?sfx.del():sfx.place();selectTool('hand')}
  if(fail)toast(fail+'칸은 지을 수 없었어요 (자원이나 자리를 확인해 주세요)',2400);
  updateConfirm();
@@ -931,12 +939,14 @@ function updateConfirm(){
  if(draft.tool==='demolish'){const r={};for(const i of draft.tiles){const def=TOOLS.find(t=>t.b===S.bld[i]);if(def&&def.cost)for(const k in def.cost)r[k]=(r[k]||0)+Math.floor(def.cost[k]/2)}txt+=' · 돌려받기 '+costHtml(r)}
  else if(draft.tool==='clear')txt+=' · 나무 +'+(3*n);
  else txt+=' · '+costHtml(draftCost(draft.tool,n));
- $('cfText').innerHTML=txt+'<small>'+(T.multi?'칸을 더 누르면 이어서 추가, 다시 누르면 빠져요':'같은 칸을 한 번 더 눌러도 지어져요')+'</small>';
+ $('cfText').innerHTML=txt+'<small>'+(T.multi?'칸을 더 누르면 이어서 추가, 다시 누르면 빠져요':draft.tool==='house'?'같은 칸을 다시 누르면 집 모양이 바뀌어요':'같은 칸을 한 번 더 눌러도 지어져요')+'</small>';
+ $('cfRot').style.display=$('cfShape').style.display=draft.tool==='house'?'':'none';
  $('cfYes').textContent=draft.tool==='demolish'?'철거':draft.tool==='clear'?'베기':'짓기';
  el.classList.add('show');
 }
 function costHtml(c){const ks=Object.keys(c).filter(k=>c[k]>0);if(!ks.length)return '무료';return ks.map(k=>'<span class="ci"><img src="'+ICON_URL[k]+'" alt="">'+c[k]+'</span>').join(' ')}
 
+let draftVars=null;
 function place(tool,x,y,quiet){
  const err=checkPlace(tool,x,y);
  if(err){if(!quiet)toast(err);if(!quiet)sfx.err();return false}
@@ -944,8 +954,8 @@ function place(tool,x,y,quiet){
  if(needSnap){pushUndo();needSnap=false}
  if(tool==='clear'){S.terr[i]=GRASS;S.wood+=3;sfx.road();floatText(x,y,'+3 나무');}
  else if(tool==='plant'){spend(T.cost);S.terr[i]=FOREST;sfx.road();dexAdd('b','plant')}
- else if(tool==='demolish'){const bt=S.bld[i],def=TOOLS.find(t=>t.b===bt);if(def&&def.cost)for(const k in def.cost)S[k]+=Math.floor(def.cost[k]/2);S.bld[i]=0;sfx.del()}
- else{spend(T.cost);S.bld[i]=T.b;(tool==='road'||tool==='flower')?sfx.road():sfx.place();dexAdd('b',tool)}
+ else if(tool==='demolish'){const bt=S.bld[i],def=TOOLS.find(t=>t.b===bt);if(def&&def.cost)for(const k in def.cost)S[k]+=Math.floor(def.cost[k]/2);S.bld[i]=0;if(S.hv)delete S.hv[i];sfx.del()}
+ else{spend(T.cost);S.bld[i]=T.b;if(tool==='house'&&draftVars&&draftVars[i]){(S.hv||(S.hv={}))[i]={d:draftVars[i].d,f:draftVars[i].f}}else if(S.hv)delete S.hv[i];(tool==='road'||tool==='flower')?sfx.road():sfx.place();dexAdd('b',tool)}
  S.sel=-1;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}onChanged();return true;
 }
 let undoStack=[],needSnap=true;
@@ -1045,6 +1055,8 @@ function spawnVisitor(){
 }
 const VTYPES=[{k:'traveler',n:'배낭 여행자',w:5,say:['공기가 좋네요','또 올게요']},{k:'painter',n:'화가',w:3,say:['그림 그리기 좋은 마을이에요','이 풍경을 담고 싶어요']},{k:'photo',n:'사진가',w:3,say:['사진 찍을 곳이 많아요','찰칵!']},{k:'grandma',n:'할머니 손님',w:3,say:['옛날 생각이 나네','차가 참 따뜻하구나']},{k:'kid',n:'꼬마 손님',w:2,say:['닭이다!','여기 또 올래요!']},{k:'cyclist',n:'자전거 여행자',w:1,say:['길이 정말 예뻐요','바람이 시원해요']},{k:'fisher',n:'낚시 할아버지',w:2,say:['개울에 물고기가 많겠네요','오늘은 한 마리 낚을까?']},{k:'sunhat',n:'소풍 온 아가씨',w:2,say:['소풍 오기 딱 좋아요','바구니에 간식이 가득해요']},{k:'skater',n:'스케이트보드 소년',w:2,say:['길이 매끈해서 좋아요','슝~!']},{k:'hiker',n:'등산객',w:2,say:['언덕이 멋져요','여기서 잠깐 쉬어 갈게요']}];
 function pickVType(){let r=rnd()*VTYPES.reduce((a,v)=>a+v.w,0);for(let i=0;i<VTYPES.length;i++){r-=VTYPES[i].w;if(r<=0)return i}return 0}
+const TEST_INF=true; /* 테스트용 무한 자원 (false로 바꾸면 끝) */
+const SHOW_SAY=false; /* 말풍선 끄기 (true로 바꾸면 다시 나와요) */
 const VSAY=['예쁜 마을이에요!','차가 맛있어요','또 올게요','꽃이 정말 예뻐요','공기가 좋네요'];
 function stepVis(v,dt){
  v.ph+=dt*8;if(v.sayT>0)v.sayT-=dt;
@@ -1074,15 +1086,15 @@ function pickSay(r){
 function syncAnimals(){
  const allF=[],allR=[],allH=[],allFl=[];for(let i=0;i<W*H;i++){const b=S.bld[i];if(b===B_FIELD)allF.push(i);else if(b===B_RANCH)allR.push(i);else if(b===B_HOUSE)allH.push(i);else if(b===B_FLOWER)allFl.push(i)}
  const LIVE=['cow','pig','sheep','goat','horse'],isPet=a=>a.type==='dog'||a.type==='cat',isLive=a=>LIVE.includes(a.type);
- animals=animals.filter(a=>{const b=S.bld[a.home];return (a.type==='chicken'||a.type==='duck')?b===B_FIELD:isPet(a)?b===B_HOUSE:a.type==='rabbit'?b===B_FLOWER:(b===B_RANCH||b===B_FIELD)});
+ animals=animals.filter(a=>{const b=S.bld[a.home];return isPet(a)?b===B_HOUSE:a.type==='rabbit'?b===B_FLOWER:b===B_RANCH});
  const cnt=t=>animals.filter(a=>a.type===t).length,trim=(f,n)=>{let ex=n;animals=animals.filter(a=>!(f(a)&&ex-->0))};
- const wc=Math.min(8,allF.length),ww=Math.min(12,allR.length*2+Math.floor(allF.length/3));
+ const wc=Math.min(8,allR.length*2),ww=Math.min(12,allR.length*2);
  let k=0;
- while(cnt('chicken')<wc)animals.push(mkAnimal('chicken',allF[k++%allF.length]));
- const ch2=allR.length?allR:allF;
+ while(cnt('chicken')<wc)animals.push(mkAnimal('chicken',allR[k++%allR.length]));
+ const ch2=allR;
  while(animals.filter(isLive).length<ww&&ch2.length){const t=LIVE.reduce((p,q)=>cnt(q)<cnt(p)?q:p);animals.push(mkAnimal(t,ch2[k++%ch2.length]))}
  trim(a=>a.type==='chicken',cnt('chicken')-wc);trim(isLive,animals.filter(isLive).length-ww);
- const dF=allF.filter(i=>nearWater(i%W,(i/W)|0)),dk=Math.min(4,dF.length);
+ const dF=allR.filter(i=>nearWater(i%W,(i/W)|0)),dk=Math.min(4,dF.length);
  while(cnt('duck')<dk)animals.push(mkAnimal('duck',dF[k++%dF.length]));trim(a=>a.type==='duck',cnt('duck')-dk);
  const rb=Math.min(3,Math.floor(allFl.length/2));
  while(cnt('rabbit')<rb)animals.push(mkAnimal('rabbit',allFl[k++%allFl.length]));trim(a=>a.type==='rabbit',cnt('rabbit')-rb);
@@ -1212,12 +1224,14 @@ function isoY(x,y,h){return cam.y+(x+y)*cam.ts/4-(h||0)*liftPx()}
 function dPath(x,y,h){const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);ctx.moveTo(X,Y);ctx.lineTo(X+T/2,Y+T/4);ctx.lineTo(X,Y+T/2);ctx.lineTo(X-T/2,Y+T/4);ctx.closePath()}
 function blit(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h)-T/2,T,T)}
 function blitG(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h),T,T/2)}
-function houseSpr(A,x,y){
- if(!A.hd)return A.house[(x+y)&1];
+function houseDef(x,y){
  let h=(Math.imul(x+1,374761393)+Math.imul(y+1,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;
  const d=(h>>>5)%8,se=inb(x+1,y)&&isRoad(S.bld[idx(x+1,y)]),sw=inb(x,y+1)&&isRoad(S.bld[idx(x,y+1)]);
- const flip=(se&&!sw)?1:(sw&&!se)?0:((h>>>9)&1);
- return A.hd[flip][d]}
+ return{d,f:(se&&!sw)?1:(sw&&!se)?0:((h>>>9)&1)}}
+function houseSpr(A,x,y,ov){
+ if(!A.hd)return A.house[(x+y)&1];
+ const o=ov||(S.hv&&S.hv[idx(x,y)])||houseDef(x,y);
+ return A.hd[o.f][o.d]}
 function ghostOf(k,x,y,A,vset){
  const m4=()=>{let m=0;N4.forEach((d,q)=>{const nx=x+d[0],ny=y+d[1];if(inb(nx,ny)&&(isRoad(S.bld[idx(nx,ny)])||(vset&&vset.has(idx(nx,ny)))))m|=1<<q});return m};
  switch(k){
@@ -1225,7 +1239,7 @@ function ghostOf(k,x,y,A,vset){
   case 'stonepath':return[A.dstone[m4()],1];
   case 'bridge':return[A.dbridge[0],1];
   case 'field':return[A.dfield,1];
-  case 'house':return[houseSpr(A,x,y),0];
+  case 'house':return[houseSpr(A,x,y,draft&&draft.tool==='house'&&draft.vars?draft.vars[idx(x,y)]:null),0];
   case 'fence':return[A.ifence[0],0];
   case 'plant':return[A.tree[0],0];
   case 'fountain':return[A.fountain[0],0];
@@ -1289,7 +1303,7 @@ function render(t){
   if(arr){arr.sort((p,q)=>p.y-q.y);for(const e of arr){
    if(e.k==='a')drawAnimal(e.o,t);
    else{const p=e.p,sx=isoX(p[0]+.5,p[1]+.5),sy=isoY(p[0]+.5,p[1]+.5,hAt(p[0],p[1]))+T*.05;drawPerson(sx,sy,e.o,e.k==='v',t);
-    if(e.o.sayT>0&&e.o.say)bubbles.push({x:sx,y:sy-T*.62,t:e.o.say,a:Math.min(1,e.o.sayT*2)})}}}
+    if(SHOW_SAY&&e.o.sayT>0&&e.o.say)bubbles.push({x:sx,y:sy-T*.62,t:e.o.say,a:Math.min(1,e.o.sayT*2)})}}}
  }
  // 나비
  if(night<.5&&si<3&&ana.L.flower.length){const fl=ana.L.flower,n=Math.min(6,fl.length),u=T/32;
@@ -1443,7 +1457,7 @@ function renderOld(t){
  for(const e of ents){
   if(e.k==='a')drawAnimal(e.o,t);
   else{const p=posOf(e.o),sx=cam.x+(p[0]+.5)*ts,sy=cam.y+(p[1]+.78)*ts-hAt(p[0],p[1])*LF;drawPerson(sx,sy,e.o,e.k==='v',t);
-   if(e.o.sayT>0&&e.o.say)bubbles.push({x:sx,y:sy-ts*.62,t:e.o.say,a:Math.min(1,e.o.sayT*2)})}
+   if(SHOW_SAY&&e.o.sayT>0&&e.o.say)bubbles.push({x:sx,y:sy-ts*.62,t:e.o.say,a:Math.min(1,e.o.sayT*2)})}
  }
  let shown=0;for(const b of bubbles){if(shown++>=3)break;drawBubble(b.x,b.y,b.t,b.a)}
  for(const f of floats){const sx=cam.x+f.x*ts,sy=cam.y+(f.y-(1.4-f.life)*.8)*ts;ctx.globalAlpha=Math.min(1,f.life*2);ctx.fillStyle='#fff';ctx.strokeStyle='#4a3328';ctx.lineWidth=dpr*3;ctx.font=Math.round(ts*.4)+'px "Pretendard Variable",Pretendard,sans-serif';ctx.textAlign='center';ctx.strokeText(f.t,sx,sy);ctx.fillText(f.t,sx,sy);ctx.globalAlpha=1}
@@ -1502,7 +1516,7 @@ function drawPerson(sx,sy,o,vis,t){
  ctx.save();ctx.translate(sx,sy);ctx.scale(o.dir===-1?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();ctx.globalAlpha=1;
 }
 function drawAnimal(a,t){
- const ts=cam.ts,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=(a.type==='chicken'&&a.pause>0)?(((t*2+a.home)|0)%2):(a.pause<=0?(((t*5)|0)%2):0),spr=animalSpr(a.type,fr,a.v),s=spr._hi?ts/64:ts/32,w=spr.width*s,h=spr.height*s;
+ const ts=cam.ts,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=(a.type==='chicken'&&a.pause>0)?(((t*2+a.home)|0)%2):(a.pause<=0?(((t*5)|0)%2):0),spr=animalSpr(a.type,fr,a.v),s=(spr._hi?ts/64:ts/32)*(({dog:.72,cat:.68,chicken:.62,duck:.8,rabbit:.85})[a.type]||1),w=spr.width*s,h=spr.height*s;
  ctx.fillStyle='rgba(30,16,50,.25)';ctx.fillRect(sx-w*.4,sy-1.5*s,w*.8,2.5*s);
  ctx.save();ctx.translate(sx,sy);ctx.scale(a.dir<0?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();
 }
@@ -1527,6 +1541,7 @@ function tick(){
  while(visAcc>=1){visAcc-=1;spawnVisitor()}
  if(visitorsL.length<3&&ana.L.cafe.length&&rnd()<.05)spawnVisitor();
  S.coin=Math.min(S.coin,999999);
+ if(TEST_INF){S.coin=S.wood=S.grain=S.stone=99999}
  tickReqs();tickOrders();contestTick();dexTick();if(!dexLoud&&S.time>3)dexLoud=true;refreshPanel();
  checkQuest();
  analyze();syncResidents();syncAnimals();hudDirty=true;
@@ -1887,7 +1902,7 @@ function endPtr(e){
  if(downInfo&&downInfo.id===e.pointerId&&e.type==='pointerup'){
   const t=toTile(p[0],p[1]);
   if((mode==='tap'||mode==='handtap')&&inb(t[0],t[1])&&!zoneOpen(t[0],t[1])){askZone(zoneOf(t[0],t[1]))}
-  else if(mode==='tap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(TOOL[S.tool].multi){if(draft&&draft.tool===S.tool&&draft.set.has(i))removeDraft(i);else addDraft(S.tool,t[0],t[1],false)}else if(draft&&draft.tool===S.tool&&draft.tiles.length===1&&draft.tiles[0]===i)confirmDraft();else{draft=null;if(addDraft(S.tool,t[0],t[1],false))updateConfirm()}}}
+  else if(mode==='tap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(TOOL[S.tool].multi){if(draft&&draft.tool===S.tool&&draft.set.has(i))removeDraft(i);else addDraft(S.tool,t[0],t[1],false)}else if(draft&&draft.tool===S.tool&&draft.tiles.length===1&&draft.tiles[0]===i){if(S.tool==='house')houseCycle(i,false);else confirmDraft()}else{draft=null;if(addDraft(S.tool,t[0],t[1],false))updateConfirm()}}}
   else if(mode==='paint'&&draftToggle>=0){removeDraft(draftToggle);draftToggle=-1}
   else if(mode==='handtap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(S.bld[i])openInfo(i);else{closeInfo();if(S.terr[i]===FOREST)toast('숲이에요. 벌목 도구로 벨 수 있어요');else if(S.terr[i]===WATER)toast('개울이에요. 다리를 놓아 건널 수 있어요');else if(S.terr[i]===HILL)toast('언덕이에요. 채석장을 붙여 지으면 돌을 캐요')}}else closeInfo()}
  }
@@ -1922,7 +1937,7 @@ $('zHome').onclick=homeCam;
 $('quest').onclick=()=>{$('quest').classList.toggle('open');$('hud').classList.toggle('qopen',$('quest').classList.contains('open'));measureUI();clampCam()};
 $('zUndo').onclick=undo;
 $('bReq').onclick=()=>openPanel('req');$('bCon').onclick=()=>openPanel('con');$('bDex').onclick=()=>openPanel('dex');$('bOrd').onclick=()=>openPanel('ord');
-$('cfYes').onclick=confirmDraft;$('cfNo').onclick=cancelDraft;
+$('cfRot').onclick=()=>houseCycleAll(true);$('cfShape').onclick=()=>houseCycleAll(false);$('cfYes').onclick=confirmDraft;$('cfNo').onclick=cancelDraft;
 window.addEventListener('resize',()=>{resize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
 window.addEventListener('pagehide',()=>{if(S)save()});
