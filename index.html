@@ -2,6 +2,7 @@
 <script src="grass.js"></script>
 <script src="tiles.js"></script>
 <script src="objs.js"></script>
+<script src="art.js"></script>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -633,7 +634,7 @@ function buildAtlas(si){
  A.hill=drawHill(P,si);A.cliff=drawCliff(P,si);A.stairs=drawStairs(P,si);A.hillTop=[0,1,2].map(v=>drawHillTop(P,si,v));A.hillMid=drawHillMid(P,si);A.hillFlat=drawHillFlat(P,si,A.grass[0]);
  A.dgrass=A.grass.map(toDiamond);if(window.applyGrass)applyGrass(A,si);A.dwater=A.water.map(arr=>arr.map(toDiamond));A.droad=A.road.map(toDiamond);A.dstone=A.stonepath.map(toDiamond);A.dbridge=A.bridge.map(toDiamond);A.dfield=toDiamond(A.field);A.dhillTop=A.hillTop.map(toDiamond);if(window.applyTiles)applyTiles(A,si);
  A.ifence=[];for(let m=0;m<16;m++)A.ifence.push(drawFenceIso(P,si,m));A.igate=drawGateIso(P,si);
- A.faceL=makeFace(P,si,0,false);A.faceR=makeFace(P,si,1,false);A.stairL=makeFace(P,si,0,true);A.stairR=makeFace(P,si,1,true);if(window.applyObjs)applyObjs(A,si);
+ A.faceL=makeFace(P,si,0,false);A.faceR=makeFace(P,si,1,false);A.stairL=makeFace(P,si,0,true);A.stairR=makeFace(P,si,1,true);if(window.applyObjs)applyObjs(A,si);if(window.applyArt)applyArt(A,si);
  return A;
 }
 /* 사람 / 동물 스프라이트 캐시 */
@@ -648,7 +649,7 @@ function personSpr(shirt,hair,vis,fr){const key=shirt+hair+vis+fr;if(SPC[key])re
  P1(g,'#2a1830',5,6);P1(g,'#2a1830',8,6);P1(g,'#f0908a',4,8);P1(g,'#f0908a',9,8);
  if(vis){const hc=['#f6e6b0','#3a6ab0','#2a2a3a','#b07cd8','#ffd84a','#4fa34a'][(vis-1)%6];if(vis===5){R(g,'#ffd84a',3,0,8,3);R(g,'#e5584a',6,0,2,1)}else{R(g,hc,1,2,12,1);R(g,hc,3,0,8,2);R(g,vis===4?'#ffffff':'#e5584a',3,1,8,1)}R(g,'#8a5a34',0,10,2,6);R(g,'#a8743c',0,10,1,6)}
  outline(c,OUT);return SPC[key]=c}
-function animalSpr(type,fr,v){v=v||0;const key=type+v+'_'+fr;if(SPC[key])return SPC[key];let c,g;
+function animalSpr(type,fr,v){v=v||0;{const ns=window.ART&&ART.animal(type,v,fr);if(ns)return ns}const key=type+v+'_'+fr;if(SPC[key])return SPC[key];let c,g;
  if(type==='pig'){c=mk(18,12);g=c.getContext('2d');const w=ramp('#f6aebc'),lg=fr?1:0;
   R(g,w[1],3+lg,9,2,3);R(g,w[1],6-lg,9,2,3);R(g,w[1],11+lg,9,2,3);R(g,w[1],14-lg,9,2,3);
   R(g,w[2],2,3,13,7);R(g,w[3],2,3,13,2);R(g,w[1],2,8,13,2);R(g,w[2],13,3,5,6);R(g,w[3],13,3,5,1);
@@ -998,7 +999,7 @@ let residents=[],visitorsL=[],animals=[],floats=[];
 const RCOL=['#e85d5d','#4a90d9','#f2b632','#6cc070','#b07cd8','#ff8fb5','#3fb6a8'],HAIR=['#4a3328','#8a5a34','#2b2b2b','#c9873a'];
 const NAMES=['순이','철수','영희','복동','말순','갑돌','갑순','만복','금순','칠복','옥분','삼식','꽃님','달래','보리','콩이','덕배','봉순','춘자','길동','두리','새롬','하늘','다솜'];
 function resName(home,slot){return NAMES[(hash(home,0,7)+slot*7)%NAMES.length]}
-function newRes(home,slot){const hx=home%W,hy=(home/W)|0;return{home,slot,name:resName(home,slot||0),cx:hx,cy:hy,nx:hx,ny:hy,p:1,pi:-1,pause:rnd()*2,inside:true,col:RCOL[rnd()*RCOL.length|0],hair:HAIR[rnd()*HAIR.length|0],say:null,sayT:0,sayCd:3+rnd()*8,ph:rnd()*6}}
+function newRes(home,slot){const hx=home%W,hy=(home/W)|0;return{home,slot,name:resName(home,slot||0),cx:hx,cy:hy,nx:hx,ny:hy,p:1,pi:-1,pause:rnd()*2,inside:true,d:(((home*7+(slot||0)*5+(home>>3))%12)+12)%12,col:RCOL[rnd()*RCOL.length|0],hair:HAIR[rnd()*HAIR.length|0],say:null,sayT:0,sayCd:3+rnd()*8,ph:rnd()*6}}
 function syncResidents(){
  const ok=new Set(ana.L.house.map(h=>h.i));
  for(const h of ana.L.house){dexAdd('p',resName(h.i,0),true);dexAdd('p',resName(h.i,1),true)}
@@ -1042,7 +1043,7 @@ function spawnVisitor(){
  if(!opts.length)return;const path=bfsPath(GI,opts[0]);if(!path)return;
  const vt=pickVType();visitorsL.push({path,vt,k:0,p:0,wait:0,say:null,sayT:0,col:RCOL[rnd()*RCOL.length|0],ph:0,done:false,fade:1});dexAdd('v',VTYPES[vt].k);
 }
-const VTYPES=[{k:'traveler',n:'배낭 여행자',w:5,say:['공기가 좋네요','또 올게요']},{k:'painter',n:'화가',w:3,say:['그림 그리기 좋은 마을이에요','이 풍경을 담고 싶어요']},{k:'photo',n:'사진가',w:3,say:['사진 찍을 곳이 많아요','찰칵!']},{k:'grandma',n:'할머니 손님',w:3,say:['옛날 생각이 나네','차가 참 따뜻하구나']},{k:'kid',n:'꼬마 손님',w:2,say:['닭이다!','여기 또 올래요!']},{k:'cyclist',n:'자전거 여행자',w:1,say:['길이 정말 예뻐요','바람이 시원해요']}];
+const VTYPES=[{k:'traveler',n:'배낭 여행자',w:5,say:['공기가 좋네요','또 올게요']},{k:'painter',n:'화가',w:3,say:['그림 그리기 좋은 마을이에요','이 풍경을 담고 싶어요']},{k:'photo',n:'사진가',w:3,say:['사진 찍을 곳이 많아요','찰칵!']},{k:'grandma',n:'할머니 손님',w:3,say:['옛날 생각이 나네','차가 참 따뜻하구나']},{k:'kid',n:'꼬마 손님',w:2,say:['닭이다!','여기 또 올래요!']},{k:'cyclist',n:'자전거 여행자',w:1,say:['길이 정말 예뻐요','바람이 시원해요']},{k:'fisher',n:'낚시 할아버지',w:2,say:['개울에 물고기가 많겠네요','오늘은 한 마리 낚을까?']},{k:'sunhat',n:'소풍 온 아가씨',w:2,say:['소풍 오기 딱 좋아요','바구니에 간식이 가득해요']},{k:'skater',n:'스케이트보드 소년',w:2,say:['길이 매끈해서 좋아요','슝~!']},{k:'hiker',n:'등산객',w:2,say:['언덕이 멋져요','여기서 잠깐 쉬어 갈게요']}];
 function pickVType(){let r=rnd()*VTYPES.reduce((a,v)=>a+v.w,0);for(let i=0;i<VTYPES.length;i++){r-=VTYPES[i].w;if(r<=0)return i}return 0}
 const VSAY=['예쁜 마을이에요!','차가 맛있어요','또 올게요','꽃이 정말 예뻐요','공기가 좋네요'];
 function stepVis(v,dt){
@@ -1071,25 +1072,29 @@ function pickSay(r){
  return[['봄꽃이 예뻐요','따뜻해서 좋아요'],['시원한 개울이 좋아요','여름이다!'],['단풍이 곱네요','수확의 계절이에요'],['눈이다!','따뜻한 차가 그리워요']][si][rnd()*2|0];
 }
 function syncAnimals(){
- const allF=[],allR=[],allH=[];for(let i=0;i<W*H;i++){const b=S.bld[i];if(b===B_FIELD)allF.push(i);else if(b===B_RANCH)allR.push(i);else if(b===B_HOUSE)allH.push(i)}
- const isPet=a=>a.type==='dog'||a.type==='cat',isLive=a=>a.type==='cow'||a.type==='pig'||a.type==='sheep';
- animals=animals.filter(a=>a.type==='chicken'?S.bld[a.home]===B_FIELD:isPet(a)?S.bld[a.home]===B_HOUSE:(S.bld[a.home]===B_RANCH||S.bld[a.home]===B_FIELD));
+ const allF=[],allR=[],allH=[],allFl=[];for(let i=0;i<W*H;i++){const b=S.bld[i];if(b===B_FIELD)allF.push(i);else if(b===B_RANCH)allR.push(i);else if(b===B_HOUSE)allH.push(i);else if(b===B_FLOWER)allFl.push(i)}
+ const LIVE=['cow','pig','sheep','goat','horse'],isPet=a=>a.type==='dog'||a.type==='cat',isLive=a=>LIVE.includes(a.type);
+ animals=animals.filter(a=>{const b=S.bld[a.home];return (a.type==='chicken'||a.type==='duck')?b===B_FIELD:isPet(a)?b===B_HOUSE:a.type==='rabbit'?b===B_FLOWER:(b===B_RANCH||b===B_FIELD)});
  const cnt=t=>animals.filter(a=>a.type===t).length,trim=(f,n)=>{let ex=n;animals=animals.filter(a=>!(f(a)&&ex-->0))};
  const wc=Math.min(8,allF.length),ww=Math.min(12,allR.length*2+Math.floor(allF.length/3));
  let k=0;
  while(cnt('chicken')<wc)animals.push(mkAnimal('chicken',allF[k++%allF.length]));
  const ch2=allR.length?allR:allF;
- while(animals.filter(isLive).length<ww&&ch2.length){const t=['cow','pig','sheep'].reduce((p,q)=>cnt(q)<cnt(p)?q:p);animals.push(mkAnimal(t,ch2[k++%ch2.length]))}
+ while(animals.filter(isLive).length<ww&&ch2.length){const t=LIVE.reduce((p,q)=>cnt(q)<cnt(p)?q:p);animals.push(mkAnimal(t,ch2[k++%ch2.length]))}
  trim(a=>a.type==='chicken',cnt('chicken')-wc);trim(isLive,animals.filter(isLive).length-ww);
+ const dF=allF.filter(i=>nearWater(i%W,(i/W)|0)),dk=Math.min(4,dF.length);
+ while(cnt('duck')<dk)animals.push(mkAnimal('duck',dF[k++%dF.length]));trim(a=>a.type==='duck',cnt('duck')-dk);
+ const rb=Math.min(3,Math.floor(allFl.length/2));
+ while(cnt('rabbit')<rb)animals.push(mkAnimal('rabbit',allFl[k++%allFl.length]));trim(a=>a.type==='rabbit',cnt('rabbit')-rb);
  const dw=Math.min(3,Math.floor(allH.length/4)),cwn=Math.min(4,Math.floor(allH.length/3));
  while(cnt('dog')<dw)animals.push(mkAnimal('dog',allH[(k++*5+1)%allH.length]));
  while(cnt('cat')<cwn)animals.push(mkAnimal('cat',allH[(k++*3+2)%allH.length]));
  trim(a=>a.type==='dog',cnt('dog')-dw);trim(a=>a.type==='cat',cnt('cat')-cwn);
 }
-function mkAnimal(type,home){const hx=home%W,hy=(home/W)|0;return{type,v:type==='dog'?(rnd()*2|0):type==='cat'?(rnd()*3|0):0,home,x:hx+.5,y:hy+.5,tx:hx+.5,ty:hy+.5,pause:rnd()*3,dir:1}}
+function mkAnimal(type,home){const hx=home%W,hy=(home/W)|0;return{type,v:(type==='dog'||type==='chicken'||type==='cow')?(rnd()*2|0):type==='cat'?(rnd()*3|0):0,home,x:hx+.5,y:hy+.5,tx:hx+.5,ty:hy+.5,pause:rnd()*3,dir:1}}
 function stepAnimal(a,dt){
  if(a.pause>0){a.pause-=dt;return}
- const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=({cow:.28,pig:.3,sheep:.3,dog:.62,cat:.42,chicken:.45}[a.type]||.4)*dt,pet=a.type==='dog'||a.type==='cat';
+ const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=({cow:.28,pig:.3,sheep:.3,goat:.3,horse:.4,dog:.62,cat:.42,chicken:.45,duck:.35,rabbit:.55}[a.type]||.4)*dt,pet=a.type==='dog'||a.type==='cat';
  if(d<=sp){a.x=a.tx;a.y=a.ty;a.pause=(a.type==='cat'?2+rnd()*7:1+rnd()*4);const R4=pet?(a.type==='dog'?6:4.2):4.4;const hx=a.home%W+.5,hy=((a.home/W)|0)+.5;
   for(let t=0;t<6;t++){const nx=hx+(rnd()-.5)*R4,ny=hy+(rnd()-.5)*R4,tx=Math.floor(nx),ty=Math.floor(ny);
    if(!inb(tx,ty))continue;const ti=idx(tx,ty),b=S.bld[ti],te=S.terr[ti];
@@ -1207,6 +1212,12 @@ function isoY(x,y,h){return cam.y+(x+y)*cam.ts/4-(h||0)*liftPx()}
 function dPath(x,y,h){const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);ctx.moveTo(X,Y);ctx.lineTo(X+T/2,Y+T/4);ctx.lineTo(X,Y+T/2);ctx.lineTo(X-T/2,Y+T/4);ctx.closePath()}
 function blit(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h)-T/2,T,T)}
 function blitG(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h),T,T/2)}
+function houseSpr(A,x,y){
+ if(!A.hd)return A.house[(x+y)&1];
+ let h=(Math.imul(x+1,374761393)+Math.imul(y+1,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;
+ const d=(h>>>5)%8,se=inb(x+1,y)&&isRoad(S.bld[idx(x+1,y)]),sw=inb(x,y+1)&&isRoad(S.bld[idx(x,y+1)]);
+ const flip=(se&&!sw)?1:(sw&&!se)?0:((h>>>9)&1);
+ return A.hd[flip][d]}
 function ghostOf(k,x,y,A,vset){
  const m4=()=>{let m=0;N4.forEach((d,q)=>{const nx=x+d[0],ny=y+d[1];if(inb(nx,ny)&&(isRoad(S.bld[idx(nx,ny)])||(vset&&vset.has(idx(nx,ny)))))m|=1<<q});return m};
  switch(k){
@@ -1214,7 +1225,7 @@ function ghostOf(k,x,y,A,vset){
   case 'stonepath':return[A.dstone[m4()],1];
   case 'bridge':return[A.dbridge[0],1];
   case 'field':return[A.dfield,1];
-  case 'house':return[A.house[(x+y)&1],0];
+  case 'house':return[houseSpr(A,x,y),0];
   case 'fence':return[A.ifence[0],0];
   case 'plant':return[A.tree[0],0];
   case 'fountain':return[A.fountain[0],0];
@@ -1257,7 +1268,7 @@ function render(t){
     if(b===B_FENCE){let m=0;N4.forEach((dd,k)=>{const nx=x+dd[0],ny=y+dd[1];if(inb(nx,ny)&&S.bld[idx(nx,ny)]===B_FENCE)m|=1<<k});spr=A.ifence[m]}
     else if(b===B_BENCH)spr=A.bench;
     else if(b===B_BRIDGE){const m=roadMask(x,y);spr=A.ibridge[((m&10)&&!(m&5))?0:((m&5)&&!(m&10))?1:((m&10)?0:1)]}
-    else if(b===B_HOUSE)spr=A.house[(x+y)&1];
+    else if(b===B_HOUSE)spr=houseSpr(A,x,y);
     else if(b===B_WELL)spr=A.well;else if(b===B_LUMBER)spr=A.lumber;else if(b===B_QUARRY)spr=A.quarry;
     else if(b===B_MARKET)spr=A.market;else if(b===B_CAFE)spr=A.cafe;else if(b===B_FLOWER)spr=A.flower;
     else if(b===B_RANCH)spr=A.ranch;else if(b===B_WINDMILL)spr=A.windmill;else if(b===B_LAMP)spr=A.lamp;else if(b===B_FOUNTAIN)spr=A.fountain[fr];
@@ -1447,13 +1458,16 @@ function renderFX(t,x0,y0,x1,y1,si,night){
  // 날씨
  if(S.rainT>0){ctx.fillStyle='rgba(50,80,120,.14)';ctx.fillRect(0,0,cv.width,cv.height)}
  ctx.save();
+ const FX=window.ART&&ART.fx(0);
  for(const p of parts){
+  if(FX){const q=si===0?(p.c?1:2):si===1?3:si===2?4+p.c:7,im=ART.fx(q),m=16*dpr*(.62+.2*p.s);if(si===1)ctx.globalAlpha=.45+.4*Math.sin(p.ph*2);ctx.drawImage(im,p.x,p.y,m,m);ctx.globalAlpha=1;continue}
   if(si===0){ctx.fillStyle=p.c?'#ffc2d6':'#fff0f5';ctx.fillRect(p.x,p.y,2.4*dpr*p.s,2.4*dpr*p.s)}
   else if(si===1){ctx.globalAlpha=.35+.35*Math.sin(p.ph*2);ctx.fillStyle='#fff6b0';ctx.fillRect(p.x,p.y,2*dpr*p.s,2*dpr*p.s);ctx.globalAlpha=1}
   else if(si===2){ctx.fillStyle=['#e8742a','#d9462f','#f2b632'][p.c];ctx.fillRect(p.x,p.y,3*dpr*p.s,2*dpr*p.s)}
   else{ctx.fillStyle='#ffffff';ctx.fillRect(p.x,p.y,2.2*dpr*p.s,2.2*dpr*p.s)}
  }
- if(drops.length){ctx.strokeStyle='rgba(200,225,255,.7)';ctx.lineWidth=dpr;ctx.beginPath();for(const p of drops){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2*dpr,p.y+10*dpr)}ctx.stroke()}
+ if(drops.length&&FX){const im=ART.fx(0),m=16*dpr*.8;for(const p of drops)ctx.drawImage(im,p.x,p.y,m,m)}
+ else if(drops.length){ctx.strokeStyle='rgba(200,225,255,.7)';ctx.lineWidth=dpr;ctx.beginPath();for(const p of drops){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-2*dpr,p.y+10*dpr)}ctx.stroke()}
  ctx.restore();
 }
 function dayPhase(){return((S.time+DAY_LEN*.3)%DAY_LEN)/DAY_LEN}
@@ -1482,13 +1496,13 @@ function drawPerson(sx,sy,o,vis,t){
  const s=cam.ts/32,p=posOf(o);
  if(o._lx!==undefined){const dx=p[0]-o._lx;if(Math.abs(dx)>.0004){o.dir=dx>0?1:-1;o.mv=2}else if(o.mv>0)o.mv--}
  o._lx=p[0];
- const fr=o.mv>0?(((t*7)|0)%2):0,spr=personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),w=spr.width*s,h=spr.height*s;
+ const fr=o.mv>0?(((t*7)|0)%2):0,ns=window.ART&&ART.person(vis?1:0,vis?(o.vt||0):(o.d||0),fr),spr=ns||personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),k2=ns?cam.ts/64:s,w=spr.width*k2,h=spr.height*k2;
  ctx.fillStyle='rgba(30,16,50,.28)';ctx.fillRect(sx-5*s,sy-1.5*s,10*s,2.5*s);
  ctx.globalAlpha=vis?Math.max(0,o.fade!==undefined?o.fade:1):1;
  ctx.save();ctx.translate(sx,sy);ctx.scale(o.dir===-1?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();ctx.globalAlpha=1;
 }
 function drawAnimal(a,t){
- const ts=cam.ts,s=ts/32,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=a.pause<=0?(((t*5)|0)%2):0,spr=animalSpr(a.type,fr,a.v),w=spr.width*s,h=spr.height*s;
+ const ts=cam.ts,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=(a.type==='chicken'&&a.pause>0)?(((t*2+a.home)|0)%2):(a.pause<=0?(((t*5)|0)%2):0),spr=animalSpr(a.type,fr,a.v),s=spr._hi?ts/64:ts/32,w=spr.width*s,h=spr.height*s;
  ctx.fillStyle='rgba(30,16,50,.25)';ctx.fillRect(sx-w*.4,sy-1.5*s,w*.8,2.5*s);
  ctx.save();ctx.translate(sx,sy);ctx.scale(a.dir<0?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();
 }
@@ -1631,7 +1645,7 @@ function giveHarvest(n){const c=S.contest;if(!c||c.si!==2)return;n=Math.min(n,Ma
 /* ---- 도감 ---- */
 const DEX={
  b:{n:'건물',items:()=>TOOLS.filter(t=>t.b||t.k==='plant').map(t=>[t.k,t.n]),need:0,rew:300},
- a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['pig','돼지'],['sheep','양'],['dog','강아지'],['cat','고양이'],['butterfly','나비'],['firefly','반딧불']],need:0,rew:100},
+ a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['pig','돼지'],['sheep','양'],['goat','염소'],['horse','말'],['duck','오리'],['rabbit','토끼'],['dog','강아지'],['cat','고양이'],['butterfly','나비'],['firefly','반딧불']],need:0,rew:100},
  v:{n:'손님',items:()=>VTYPES.map(v=>[v.k,v.n]),need:0,rew:150},
  s:{n:'계절',items:()=>SEASONS.map((s,i)=>[String(i),s]),need:0,rew:50},
  p:{n:'주민',items:()=>NAMES.map(n=>[n,n]),need:12,rew:200}
@@ -1644,7 +1658,7 @@ function dexAdd(cat,key,silent){const L=S.dex[cat];if(!L||L.includes(key))return
  hudDirty=true}
 function dexTick(){
  dexAdd('s',String(seasonIdx()));
- for(const t of ['chicken','cow','pig','sheep','dog','cat'])if(animals.some(a=>a.type===t))dexAdd('a',t);
+ for(const t of ['chicken','cow','pig','sheep','goat','horse','duck','rabbit','dog','cat'])if(animals.some(a=>a.type===t))dexAdd('a',t);
  const n=nightAmt(),si=seasonIdx();if(ana.L.flower.length&&si<3&&n<.5)dexAdd('a','butterfly');if(n>.3&&si<3)dexAdd('a','firefly');
  if(ana.roadN)dexAdd('b','road',!dexLoud);if(ana.bridgeN)dexAdd('b','bridge',!dexLoud);for(const k of BKEY.slice(3))if(ana.cnt[k]||(k==='stonepath'&&ana.stoneN))dexAdd('b',k,!dexLoud);
 }
@@ -1727,19 +1741,23 @@ function toast(msg,ms,big){
  const t=$('toast');t.innerHTML=msg;t.className='show'+(big?' big':'');t.style.top=($('hud').getBoundingClientRect().bottom+8)+'px';
  clearTimeout(toastTm);toastTm=setTimeout(()=>{t.className=''},ms||1800);
 }
-function buildBar(){
- const bar=$('bar');bar.innerHTML='';
- TOOLS.forEach(T=>{
-  const b=document.createElement('button');b.className='tool';b.id='tool-'+T.k;
-  const c=document.createElement('canvas');c.className='ic';c.width=32;c.height=32;
+function drawToolIcon(T,c){
   const g=c.getContext('2d');const P=ATL[0].P;
-  if(T.k==='plant'){g.drawImage(ATL[0].grass[0],0,0);g.drawImage(ATL[0].tree[0],0,0)}
+  if(T.k==='plant'){g.drawImage(ATL[0].grass[0],0,0);g.drawImage(ATL[0].tree[0],0,0,32,32)}
   else if(T.k==='fence'){g.drawImage(ATL[0].grass[0],0,0);g.drawImage(ATL[0].fence[10],0,0)}
   else if(T.k==='stonepath'){g.drawImage(ATL[0].grass[0],0,0);g.drawImage(ATL[0].stonepath[10],0,0)}
   else if(T.k==='hand'||T.k==='demolish'||T.k==='clear'){g.drawImage(ATL[0].grass[0],0,0);const tmp=mk(16,16);drawMap(tmp.getContext('2d'),SP[T.sp||'axe'],P,16);g.imageSmoothingEnabled=false;g.drawImage(tmp,0,0,32,32)}
   else{g.drawImage(ATL[0].grass[0],0,0);
    if(T.k==='road')g.drawImage(ATL[0].road[10],0,0);else if(T.k==='bridge'){g.drawImage(ATL[0].water[0][0],0,0);g.drawImage(ATL[0].bridge[0],0,0)}
-   else if(T.k==='house')g.drawImage(ATL[0].house[0],0,0);else{const im=ATL[0][T.k];g.drawImage(Array.isArray(im)?im[0]:im,0,0);if(T.k==='windmill')g.drawImage(ATL[0].blades,6,-1,20,20)}}
+   else if(T.k==='house')g.drawImage(ATL[0].hd?ATL[0].hd[0][0]:ATL[0].house[0],0,0,32,32);else{const im=ATL[0][T.k];g.drawImage(Array.isArray(im)?im[0]:im,0,0,32,32);if(T.k==='windmill')g.drawImage(ATL[0].blades,6,-1,20,20)}}
+}
+window.onArtReady=function(){try{TOOLS.forEach(T=>{const c=document.querySelector('#tool-'+T.k+' canvas.ic');if(c){c.getContext('2d').clearRect(0,0,32,32);drawToolIcon(T,c)}})}catch(e){}};
+function buildBar(){
+ const bar=$('bar');bar.innerHTML='';
+ TOOLS.forEach(T=>{
+  const b=document.createElement('button');b.className='tool';b.id='tool-'+T.k;
+  const c=document.createElement('canvas');c.className='ic';c.width=32;c.height=32;
+  drawToolIcon(T,c);
   b.dataset.cat=catOf(T.k);
   const nm=document.createElement('span');nm.className='nm';nm.textContent=T.n;
   const co=document.createElement('span');co.className='cost';
