@@ -337,6 +337,7 @@ function sheetPrompt(sh){
 var state={mode:'sheet',season:'spring',cat:'all',q:'',done:{},open:{}};
 try{var sv=localStorage.getItem('mongle-sprites-done');if(sv)state.done=JSON.parse(sv)||{}}catch(e){}
 if(!state.done.__seed1){state.done.__seed1=1;state.done.sheet_grass=1;saveDone()}
+if(!state.done.__seed3){state.done.__seed3=1;['sheet_cliff','sheet_bridge_fence'].forEach(function(k){state.done[k]=1});saveDone()}
 if(!state.done.__seed2){state.done.__seed2=1;['sheet_water','sheet_road','sheet_stone','sheet_field_hill'].forEach(function(k){state.done[k]=1});saveDone()}
 function saveDone(){try{localStorage.setItem('mongle-sprites-done',JSON.stringify(state.done))}catch(e){}}
 

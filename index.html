@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <script src="grass.js"></script>
 <script src="tiles.js"></script>
+<script src="objs.js"></script>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -631,7 +632,7 @@ function buildAtlas(si){
  A.hill=drawHill(P,si);A.cliff=drawCliff(P,si);A.stairs=drawStairs(P,si);A.hillTop=[0,1,2].map(v=>drawHillTop(P,si,v));A.hillMid=drawHillMid(P,si);A.hillFlat=drawHillFlat(P,si,A.grass[0]);
  A.dgrass=A.grass.map(toDiamond);if(window.applyGrass)applyGrass(A,si);A.dwater=A.water.map(arr=>arr.map(toDiamond));A.droad=A.road.map(toDiamond);A.dstone=A.stonepath.map(toDiamond);A.dbridge=A.bridge.map(toDiamond);A.dfield=toDiamond(A.field);A.dhillTop=A.hillTop.map(toDiamond);if(window.applyTiles)applyTiles(A,si);
  A.ifence=[];for(let m=0;m<16;m++)A.ifence.push(drawFenceIso(P,si,m));A.igate=drawGateIso(P,si);
- A.faceL=makeFace(P,si,0,false);A.faceR=makeFace(P,si,1,false);A.stairL=makeFace(P,si,0,true);A.stairR=makeFace(P,si,1,true);
+ A.faceL=makeFace(P,si,0,false);A.faceR=makeFace(P,si,1,false);A.stairL=makeFace(P,si,0,true);A.stairR=makeFace(P,si,1,true);if(window.applyObjs)applyObjs(A,si);
  return A;
 }
 /* 사람 / 동물 스프라이트 캐시 */
@@ -1219,7 +1220,6 @@ function render(t){
     for(let k=0;k<h-he;k++)ctx.drawImage(rd&&x<W-1&&isRoad(S.bld[i+1])?A.stairR:A.faceR,X,Y+T/4+k*LF,T/2,T/2)}
    if(!gnd){}else if(b===B_ROAD)ctx.drawImage(A.droad[roadMask(x,y)],gx,Y,T,T/2);
    else if(b===B_STONE)ctx.drawImage(A.dstone[roadMask(x,y)],gx,Y,T,T/2);
-   else if(b===B_BRIDGE){const m=roadMask(x,y);ctx.drawImage(A.dbridge[((m&10)&&!(m&5))?0:((m&5)&&!(m&10))?1:((m&10)?0:1)],gx,Y,T,T/2)}
    else if(b===B_FIELD)ctx.drawImage(A.dfield,gx,Y,T,T/2);
    if(gnd&&build){
     if(checkPlace(S.tool,x,y,{noCost:true,virt:vset})&&!(draft&&draft.set.has(i))){ctx.fillStyle='rgba(20,12,40,.26)';ctx.beginPath();dPath(x,y,h);ctx.fill()}
@@ -1231,6 +1231,7 @@ function render(t){
     let spr=null;
     if(b===B_FENCE){let m=0;N4.forEach((dd,k)=>{const nx=x+dd[0],ny=y+dd[1];if(inb(nx,ny)&&S.bld[idx(nx,ny)]===B_FENCE)m|=1<<k});spr=A.ifence[m]}
     else if(b===B_BENCH)spr=A.bench;
+    else if(b===B_BRIDGE){const m=roadMask(x,y);spr=A.ibridge[((m&10)&&!(m&5))?0:((m&5)&&!(m&10))?1:((m&10)?0:1)]}
     else if(b===B_HOUSE)spr=A.house[(x+y)&1];
     else if(b===B_WELL)spr=A.well;else if(b===B_LUMBER)spr=A.lumber;else if(b===B_QUARRY)spr=A.quarry;
     else if(b===B_MARKET)spr=A.market;else if(b===B_CAFE)spr=A.cafe;else if(b===B_FLOWER)spr=A.flower;
