@@ -1167,7 +1167,7 @@ function resize(){
  measureUI();setZoom(cam.z,vw/2,vh/2);
 }
 function measureUI(){const hb=$('hud').getBoundingClientRect().bottom,bt=$('dock').getBoundingClientRect().top;document.documentElement.style.setProperty('--dock',Math.round(window.innerHeight-bt)+'px');uiTop=hb*dpr+4*dpr;uiBot=bt*dpr}
-const TS_STEPS=[16,32,48,64,96,128,192];
+const TS_STEPS=[48,72,112,168,256];
 function snapTs(v){let b=TS_STEPS[0],bd=1e9;for(const s of TS_STEPS){const d=Math.abs(Math.log(s/v));if(d<bd){bd=d;b=s}}return b}
 function setZoom(z,ax,ay){const nts=snapTs(z*dpr),wx=(ax-cam.x)/cam.ts,wy=(ay-cam.y)/cam.ts;cam.ts=nts;cam.z=nts/dpr;cam.x=ax-wx*nts;cam.y=ay-wy*nts;clampCam()}
 function stepZoom(dir,ax,ay){let i=TS_STEPS.indexOf(cam.ts);if(i<0)i=TS_STEPS.indexOf(snapTs(cam.ts));setZoom(TS_STEPS[clamp(i+dir,0,TS_STEPS.length-1)]/dpr,ax,ay)}
