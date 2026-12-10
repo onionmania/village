@@ -17,9 +17,40 @@ function applyTiles(A,si){try{
     var ne=m&1,se=(m>>1)&1,sw=(m>>2)&1,nw=(m>>3)&1;
     var up=nw&&ne?C:nw?S:ne?SNE:open,lo=sw&&se?Cb:sw?SSW:se?SSE:open,r;
     if(!(sw||se))r=up;else if(!(nw||ne))r=lo;else r=halves(up,lo);
+    /* 마주 보는 면·세 면 이상이 땅인 칸: 반으로 자르면 물가가 끊겨서, 물 그림 위에 각 면의 땅(모래·풀) 픽셀만 합쳐요 */
+    var UN={5:[SNE,SSW],10:[S,SSE],7:[Cb,SNE],11:[C,SSE],13:[C,SSW],14:[Cb,S],15:[C,Cb]};
+    if(UN[m]){r=mk();var rx=r.getContext('2d');rx.drawImage(open,0,0);var rd=rx.getImageData(0,0,64,32);
+     UN[m].forEach(function(sp){var sd=sp.getContext('2d').getImageData(0,0,64,32).data;
+      for(var q=0;q<sd.length;q+=4)if(sd[q+3]>200&&!(sd[q+2]>sd[q]+14)){rd.data[q]=sd[q];rd.data[q+1]=sd[q+1];rd.data[q+2]=sd[q+2];rd.data[q+3]=255}});
+     rx.putImageData(rd,0,0)}
     put(A.dwater[f][m],r);
    }
+   /* 대각선에만 땅이 닿는 꼭짓점: 모서리 그림(C)을 절반으로 줄여 꼭짓점에 붙이고, 90도씩 돌려 4방향을 만듦 */
+   (function(f,C){
+    var fl=mk(),fx=fl.getContext('2d');fx.imageSmoothingEnabled=false;fx.drawImage(C,32-18,0,36,18);
+    var d=fx.getImageData(0,0,64,32),px=d.data;
+    for(var i=0;i<px.length;i+=4){if(px[i+3]&&px[i+2]>px[i]+14)px[i+3]=0}
+    fx.putImageData(d,0,0);
+    var rots=[fl];
+    for(var k=1;k<4;k++){var o=mk(),ox=o.getContext('2d'),od=ox.createImageData(64,32),sd=fl.getContext('2d').getImageData(0,0,64,32);
+     for(var y=0;y<32;y++)for(var x=0;x<64;x++){
+      var u=(x+.5-32)/32,v=(y+.5-16)/16,p=(v+u)/2,q=(v-u)/2;
+      for(var t=0;t<k;t++){var np=q,nq=-p;p=np;q=nq}
+      var su=p-q,sv=p+q,sx=Math.floor(su*32+32),sy=Math.floor(sv*16+16);
+      if(sx<0||sx>63||sy<0||sy>31)continue;
+      var si2=(sy*64+sx)*4,di=(y*64+x)*4;od.data[di]=sd.data[si2];od.data[di+1]=sd.data[si2+1];od.data[di+2]=sd.data[si2+2];od.data[di+3]=sd.data[si2+3]}
+     ox.putImageData(od,0,0);rots.push(o)}
+    A._wfill=A._wfill||[[],[]];A._wfill[f]=rots;
+   })(f,C);
   }
+  A._wcache={};
+  A.dwaterX=function(f,m,dm){
+   if(!dm)return A.dwater[f][m];
+   var key=f*4096+m*16+dm,c=A._wcache[key];if(c)return c;
+   c=mk();var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(A.dwater[f][m],0,0);
+   var adj=[9,3,6,12];
+   for(var k=0;k<4;k++)if((dm>>k)&1&&!(m&adj[k]))x.drawImage(A._wfill[f][k],0,0);
+   return A._wcache[key]=c};
   var path=function(arr,c0){
    var S=cut(c0),Cn=cut(c0+1),Tj=cut(c0+2),X=cut(c0+3),E=cut(c0+4);
    var Ene=flip(E,1,1),Ese=flip(E,1,0),Enw=flip(E,0,1);
