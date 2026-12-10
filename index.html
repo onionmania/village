@@ -1223,6 +1223,21 @@ function isoX(x,y){return cam.x+(x-y)*cam.ts/2}
 function isoY(x,y,h){return cam.y+(x+y)*cam.ts/4-(h||0)*liftPx()}
 function dPath(x,y,h){const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);ctx.moveTo(X,Y);ctx.lineTo(X+T/2,Y+T/4);ctx.lineTo(X,Y+T/2);ctx.lineTo(X-T/2,Y+T/4);ctx.closePath()}
 function blit(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h)-T/2,T,T)}
+function drawForest(A,x,y,h){
+ const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);
+ let hs=(Math.imul(x+7,2654435761)^Math.imul(y+3,1597334677))>>>0;hs=Math.imul(hs^(hs>>>15),2246822519)>>>0;
+ const R=k=>((hs>>>(k*3))&255)/255;
+ let nf=0;for(const d of N4){const nx=x+d[0],ny=y+d[1];if(inb(nx,ny)&&S.terr[idx(nx,ny)]===FOREST)nf++}
+ const n=nf>=4?3:nf>=2?2:1;
+ const P=n===3?[[-.26,-.22],[.24,-.16],[.02,.26]]:n===2?[[-.2,-.12],[.22,.14]]:[[0,0]];
+ const L=P.map((o,k)=>({ox:o[0]+(R(k)-.5)*.14,oy:o[1]+(R(k+3)-.5)*.14,s:n===1?.95:.66+R(k+6)*.22,v:(hs>>>(k*5+2))%5,f:(hs>>>(k+11))&1})).sort((a,b)=>(a.ox+a.oy)-(b.ox+b.oy));
+ for(const t of L){
+  const sz=T*t.s,fx=X+(t.ox-t.oy)*T/2,fy=Y+T/4+(t.ox+t.oy)*T/4;
+  const spr=A.tree[(t.v+x*3+y)%5];
+  if(t.f){ctx.save();ctx.translate(fx,0);ctx.scale(-1,1);ctx.drawImage(spr,-sz/2,fy-.75*sz,sz,sz);ctx.restore()}
+  else ctx.drawImage(spr,fx-sz/2,fy-.75*sz,sz,sz);
+ }
+}
 function blitG(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h),T,T/2)}
 function houseDef(x,y){
  let h=(Math.imul(x+1,374761393)+Math.imul(y+1,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;
@@ -1276,7 +1291,7 @@ function render(t){
     ctx.strokeStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.moveTo(X-T/2,Y+T/4);ctx.lineTo(X,Y);ctx.lineTo(X+T/2,Y+T/4);ctx.stroke();
    }
    if(pass===0)continue;
-   if(te===FOREST)blit(A.tree[(x*5+y*3+((x*y)&3))%5],x,y,h);
+   if(te===FOREST)drawForest(A,x,y,h);
    if(b){
     let spr=null;
     if(b===B_FENCE){let m=0;N4.forEach((dd,k)=>{const nx=x+dd[0],ny=y+dd[1];if(inb(nx,ny)&&S.bld[idx(nx,ny)]===B_FENCE)m|=1<<k});spr=A.ifence[m]}
