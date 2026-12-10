@@ -103,6 +103,17 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 .tool.lock{filter:grayscale(1);opacity:.55}
 .tool.poor .cost{color:var(--berry)}
 #zoom{position:absolute;right:8px;bottom:calc(var(--dock,120px) + 8px);display:flex;flex-direction:column;gap:5px}
+#zoom .cb.dim{opacity:.45}
+/* 가로 화면(태블릿 가로·PC): 하단 도구줄을 가운데 모아 너무 늘어나지 않게, 큰 화면에선 글자·버튼 키움 */
+@media (min-width:900px){
+ #dock{left:50%;right:auto;width:min(860px,100%);transform:translateX(-50%);background:none}
+ #hud{max-width:700px}
+ #side .cb{min-width:58px;height:44px;font-size:14px}
+ #zoom .cb{width:44px;height:44px}
+ #toast{font-size:15px}
+}
+@media (min-width:1500px){#hud{max-width:780px}#dock{width:min(980px,100%)}}
+@media (max-height:520px){#stats{display:none!important}#quest .qh{font-size:12px}#hud{padding-top:4px;gap:4px}}
 #zoom .cb{width:38px;font-size:20px;line-height:1}
 #info{position:absolute;left:8px;right:8px;bottom:calc(var(--dock,120px) + 4px);max-width:380px;margin:0 auto;padding:8px 10px;display:none;font-size:13px;line-height:1.45}
 #info.show{display:block}
@@ -194,8 +205,8 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 <div id="zoom">
 
 
-  <button class="cb" id="zHome" aria-label="처음 위치로 돌아가기" title="처음 위치로"><svg viewBox="0 0 16 16"><path d="M8 1.5L1 8h2v6h4v-4h2v4h4V8h2z"/></svg></button>
-  <button class="cb" id="zUndo" aria-label="되돌리기"><svg viewBox="0 0 16 16"><path d="M6 2L1 6.5 6 11V8h4a3 3 0 010 6H7v2h3a5 5 0 000-10H6z"/></svg></button>
+  <button class="cb" id="zUndo" aria-label="되돌리기" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 16 16"><path d="M6 2L1 6.5 6 11V8h4a3 3 0 010 6H7v2h3a5 5 0 000-10H6z"/></svg></button>
+  <button class="cb" id="zRedo" aria-label="다시 실행" title="다시 실행 (Ctrl+Y)"><svg viewBox="0 0 16 16" style="transform:scaleX(-1)"><path d="M6 2L1 6.5 6 11V8h4a3 3 0 010 6H7v2h3a5 5 0 000-10H6z"/></svg></button>
 </div>
 
 <div id="info" class="panel"></div>
@@ -958,9 +969,13 @@ function place(tool,x,y,quiet){
  else{spend(T.cost);S.bld[i]=T.b;if(tool==='house'&&draftVars&&draftVars[i]){(S.hv||(S.hv={}))[i]={d:draftVars[i].d,f:draftVars[i].f}}else if(S.hv)delete S.hv[i];(tool==='road'||tool==='flower')?sfx.road():sfx.place();dexAdd('b',tool)}
  S.sel=-1;try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}onChanged();return true;
 }
-let undoStack=[],needSnap=true;
-function pushUndo(){undoStack.push({terr:S.terr.slice(),bld:S.bld.slice(),coin:S.coin,wood:S.wood,grain:S.grain,stone:S.stone});if(undoStack.length>15)undoStack.shift()}
-function undo(){const u=undoStack.pop();if(!u){toast('되돌릴 게 없어요',1200);return}S.terr=u.terr;S.bld=u.bld;S.coin=u.coin;S.wood=u.wood;S.grain=u.grain;S.stone=u.stone;S.sel=-1;closeInfo();computeWmask();onChanged();sfx.del();toast('되돌렸어요',900)}
+let undoStack=[],redoStack=[],needSnap=true;
+function snapState(){return{terr:S.terr.slice(),bld:S.bld.slice(),coin:S.coin,wood:S.wood,grain:S.grain,stone:S.stone,hv:JSON.parse(JSON.stringify(S.hv||{}))}}
+function applySnap(u){S.terr=u.terr;S.bld=u.bld;S.coin=u.coin;S.wood=u.wood;S.grain=u.grain;S.stone=u.stone;S.hv=JSON.parse(JSON.stringify(u.hv||{}));S.sel=-1;closeInfo();computeWmask();onChanged();updateRedoBtn()}
+function pushUndo(){undoStack.push(snapState());if(undoStack.length>15)undoStack.shift();redoStack=[];updateRedoBtn()}
+function undo(){const u=undoStack.pop();if(!u){toast('되돌릴 게 없어요',1200);return}redoStack.push(snapState());applySnap(u);sfx.del();toast('되돌렸어요',900)}
+function redo(){const u=redoStack.pop();if(!u){toast('다시 할 게 없어요',1200);return}undoStack.push(snapState());applySnap(u);sfx.place();toast('다시 적용했어요',900)}
+function updateRedoBtn(){const b=$('zRedo');if(b)b.classList.toggle('dim',!redoStack.length);const u=$('zUndo');if(u)u.classList.toggle('dim',!undoStack.length)}
 function onChanged(){analyze();syncResidents();syncAnimals();saveDirty=true;hudDirty=true;updateBar()}
 
 /* ============ 효과음 ============ */
@@ -1501,7 +1516,8 @@ function renderFX(t,x0,y0,x1,y1,si,night){
 }
 function dayPhase(){return((S.time+DAY_LEN*.3)%DAY_LEN)/DAY_LEN}
 function dayLight(){return .5+.5*Math.sin(2*Math.PI*(dayPhase()-.25))}
-function nightAmt(){return clamp((.3-dayLight())/.25,0,1)}
+let NIGHT_ON=false;try{NIGHT_ON=localStorage.getItem('mongle-night')==='1'}catch(e){}
+function nightAmt(){return NIGHT_ON?clamp((.3-dayLight())/.25,0,1):0}
 function todLabel(){const n=nightAmt(),L=dayLight();if(n>.6)return '밤';if(L<.55)return dayPhase()<.5?'아침':'저녁';return '낮'}
 function drawLights(t,x0,y0,x1,y1,si,night){
  const ts=cam.ts;ctx.save();
@@ -1882,6 +1898,7 @@ function showMenu(){
   {t:'1배속'+(S.speed===1&&!S.paused?' ✓':''),c:'sub',f:()=>{S.speed=1;S.paused=false;setPauseUI()}},
   {t:'2배속'+(S.speed===2&&!S.paused?' ✓':''),c:'sub',f:()=>{S.speed=2;S.paused=false;setPauseUI()}},
   {t:document.fullscreenElement?'전체화면 끄기':'전체화면 켜기',c:'sub',f:()=>toggleFull()},
+  {t:NIGHT_ON?'🌙 밤 끄기 (지금: 켜짐)':'🌙 밤 켜기 (지금: 꺼짐)',c:'sub',f:()=>{NIGHT_ON=!NIGHT_ON;try{localStorage.setItem('mongle-night',NIGHT_ON?'1':'0')}catch(e){}toast(NIGHT_ON?'밤이 찾아와요':'항상 낮이에요')}},
   {t:'도움말',c:'sub',f:()=>showHelp(false)},
   {t:MU.on?'배경음악 끄기':'배경음악 켜기',c:'sub',f:()=>{MU.on=!MU.on;try{localStorage.setItem(MKEY2,MU.on?'1':'0')}catch(e){}toast(MU.on?'배경음악을 켰어요':'배경음악을 껐어요')}},
   {t:S.muted?'소리 켜기':'소리 끄기',c:'sub',f:()=>{S.muted=!S.muted;saveMute();toast(S.muted?'소리를 껐어요':'소리를 켰어요')}},
@@ -1890,7 +1907,7 @@ function showMenu(){
 }
 function confirmNew(){modal('<h2>새로 시작할까요?</h2><p>지금까지 가꾼 마을이 사라져요.</p>',[{t:'취소',c:'sub',f:()=>{}},{t:'새로 시작',c:'warn',f:()=>{startNew()}}])}
 function startNew(){
- const muted=S.muted;S=newState();S.muted=muted;residents=[];visitorsL=[];animals=[];floats=[];undoStack=[];panelKind=null;curCat='basic';barOpen=true;$('quest').classList.add('open');$('hud').classList.add('qopen');draft=null;updateConfirm();acc=0;visAcc=0;prevSeason=0;
+ const muted=S.muted;S=newState();S.muted=muted;residents=[];visitorsL=[];animals=[];floats=[];undoStack=[];redoStack=[];panelKind=null;curCat='basic';barOpen=true;$('quest').classList.add('open');$('hud').classList.add('qopen');draft=null;updateConfirm();acc=0;visAcc=0;prevSeason=0;
  computeWmask();analyze();syncResidents();syncAnimals();homeCam();updateBar();hudDirty=true;updateHUD();save();showHelp(true);
 }
 
@@ -1950,7 +1967,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=evPos(e);{const n=per
 window.addEventListener('keydown',e=>{
  if($('modal').classList.contains('show'))return;
  const k=e.key,step=cam.ts*1.2;
- if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){undo();e.preventDefault()}
+ if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='Z')){e.shiftKey?redo():undo();e.preventDefault()}
+ else if((e.ctrlKey||e.metaKey)&&(k==='y'||k==='Y')){redo();e.preventDefault()}
  else if(k===' '){spaceDown=true;e.preventDefault()}
  else if(k==='Enter'&&draft){confirmDraft();e.preventDefault()}
  else if(k==='ArrowLeft'||k==='a'){cam.x+=step;clampCam()}else if(k==='ArrowRight'||k==='d'){cam.x-=step;clampCam()}
@@ -1968,9 +1986,8 @@ function togglePause(){S.paused=!S.paused;setPauseUI();toast(S.paused?'일시정
 $('bMenu').onclick=showMenu;
 
 
-$('zHome').onclick=homeCam;
 $('quest').onclick=()=>{$('quest').classList.toggle('open');$('hud').classList.toggle('qopen',$('quest').classList.contains('open'));measureUI();clampCam()};
-$('zUndo').onclick=undo;
+$('zUndo').onclick=undo;$('zRedo').onclick=redo;updateRedoBtn();
 $('bReq').onclick=()=>openPanel('req');$('bCon').onclick=()=>openPanel('con');$('bDex').onclick=()=>openPanel('dex');$('bOrd').onclick=()=>openPanel('ord');
 $('cfRot').onclick=()=>houseCycleAll(true);$('cfShape').onclick=()=>houseCycleAll(false);$('cfYes').onclick=confirmDraft;$('cfNo').onclick=cancelDraft;
 window.addEventListener('resize',()=>{resize()});
