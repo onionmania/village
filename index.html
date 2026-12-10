@@ -648,8 +648,27 @@ function personSpr(shirt,hair,vis,fr){const key=shirt+hair+vis+fr;if(SPC[key])re
  P1(g,'#2a1830',5,6);P1(g,'#2a1830',8,6);P1(g,'#f0908a',4,8);P1(g,'#f0908a',9,8);
  if(vis){const hc=['#f6e6b0','#3a6ab0','#2a2a3a','#b07cd8','#ffd84a','#4fa34a'][(vis-1)%6];if(vis===5){R(g,'#ffd84a',3,0,8,3);R(g,'#e5584a',6,0,2,1)}else{R(g,hc,1,2,12,1);R(g,hc,3,0,8,2);R(g,vis===4?'#ffffff':'#e5584a',3,1,8,1)}R(g,'#8a5a34',0,10,2,6);R(g,'#a8743c',0,10,1,6)}
  outline(c,OUT);return SPC[key]=c}
-function animalSpr(type,fr){const key=type+fr;if(SPC[key])return SPC[key];let c,g;
- if(type==='chicken'){c=mk(12,11);g=c.getContext('2d');const w=ramp('#fbf6ec');R(g,w[2],2,3+fr,7,6);R(g,w[3],2,3+fr,3,4);R(g,w[1],6,6+fr,3,3);R(g,w[2],7,0+fr,4,4);R(g,'#e5483b',8,0+fr,2,1);R(g,'#f2a020',11,2+fr,1,1);P1(g,'#2a1830',9,1+fr);R(g,w[1],0,4+fr,3,3);R(g,'#f2a020',4,9,1,2);R(g,'#f2a020',7,9,1,2)}
+function animalSpr(type,fr,v){v=v||0;const key=type+v+'_'+fr;if(SPC[key])return SPC[key];let c,g;
+ if(type==='pig'){c=mk(18,12);g=c.getContext('2d');const w=ramp('#f6aebc'),lg=fr?1:0;
+  R(g,w[1],3+lg,9,2,3);R(g,w[1],6-lg,9,2,3);R(g,w[1],11+lg,9,2,3);R(g,w[1],14-lg,9,2,3);
+  R(g,w[2],2,3,13,7);R(g,w[3],2,3,13,2);R(g,w[1],2,8,13,2);R(g,w[2],13,3,5,6);R(g,w[3],13,3,5,1);
+  R(g,'#f08a9c',16,6,2,3);P1(g,'#a04a60',17,7);P1(g,'#2a1830',15,5);R(g,w[1],13,2,2,2);R(g,w[1],0,4,2,1);P1(g,w[1],0,3);P1(g,w[1],1,5)}
+ else if(type==='sheep'){c=mk(18,13);g=c.getContext('2d');const w=ramp('#fbf8f0'),lg=fr?1:0;
+  R(g,'#3a2a30',4+lg,10,2,3);R(g,'#3a2a30',7-lg,10,2,3);R(g,'#3a2a30',11+lg,10,2,3);R(g,'#3a2a30',13-lg,10,2,3);
+  R(g,w[2],2,3,13,8);R(g,w[3],3,1,5,3);R(g,w[3],9,1,5,3);R(g,w[3],2,3,13,2);R(g,w[1],2,9,13,2);R(g,w[2],1,5,2,4);
+  R(g,'#4a3a40',14,4,4,5);R(g,'#5a4a50',14,4,4,1);P1(g,'#ffffff',16,6);R(g,'#4a3a40',13,5,1,2)}
+ else if(type==='dog'){c=mk(16,12);g=c.getContext('2d');const sp=v===1,w=ramp(sp?'#f4f0e8':'#d9a050'),lg=fr?1:0;
+  R(g,w[1],3+lg,9,2,3);R(g,w[1],5-lg,9,2,3);R(g,w[1],9+lg,9,2,3);R(g,w[1],11-lg,9,2,3);
+  R(g,w[2],2,4,11,5);R(g,w[3],2,4,11,2);R(g,w[1],2,8,11,1);R(g,w[2],11,2,5,5);R(g,w[3],11,2,5,1);
+  R(g,sp?'#e8e0d0':'#f0cf8a',14,4,2,3);P1(g,'#2a1830',15,4);P1(g,'#2a1830',13,3);R(g,sp?'#3a3238':w[1],11,2,2,3);R(g,w[2],0,2+fr,2,3);P1(g,w[3],0,2+fr);
+  if(sp){R(g,'#3a3238',4,4,3,3);R(g,'#3a3238',8,6,3,2)}}
+ else if(type==='cat'){c=mk(13,11);g=c.getContext('2d');const col=['#e89a4a','#3a3640','#9aa0aa'][v%3],w=ramp(col),lg=fr?1:0;
+  R(g,w[1],3+lg,8,2,3);R(g,w[1],5-lg,8,2,3);R(g,w[1],8+lg,8,2,3);
+  R(g,w[2],2,4,8,5);R(g,w[3],2,4,8,1);R(g,w[2],9,2,4,4);R(g,w[2],9,0,1,2);R(g,w[2],12,0,1,2);
+  P1(g,v===1?'#f6e05a':'#2a1830',10,3);P1(g,v===1?'#f6e05a':'#2a1830',12,3);P1(g,'#f08a9c',11,4);
+  R(g,w[2],0,1,1,5);R(g,w[2],0,5,3,2);R(g,w[2],0,3+fr,1,2);
+  if(v===0){R(g,w[1],4,4,1,3);R(g,w[1],6,4,1,3);R(g,w[1],10,2,1,1)}if(v===2){R(g,'#f4f0e8',9,4,3,2);R(g,'#f4f0e8',3,8,2,1)}}
+ else if(type==='chicken'){c=mk(12,11);g=c.getContext('2d');const w=ramp('#fbf6ec');R(g,w[2],2,3+fr,7,6);R(g,w[3],2,3+fr,3,4);R(g,w[1],6,6+fr,3,3);R(g,w[2],7,0+fr,4,4);R(g,'#e5483b',8,0+fr,2,1);R(g,'#f2a020',11,2+fr,1,1);P1(g,'#2a1830',9,1+fr);R(g,w[1],0,4+fr,3,3);R(g,'#f2a020',4,9,1,2);R(g,'#f2a020',7,9,1,2)}
  else{c=mk(22,16);g=c.getContext('2d');const w=ramp('#fbf8f2');
   R(g,'#3a2630',3,12,2,4);R(g,'#3a2630',7,12,2,4);R(g,'#3a2630',13,12,2,4);R(g,'#3a2630',17,12,2,4);R(g,'#5a4a50',fr?3:4,13,1,3);
   R(g,w[2],2,4,16,9);R(g,w[3],2,4,16,2);R(g,w[1],2,11,16,2);R(g,'#4a3a3a',5,5,4,4);R(g,'#4a3a3a',11,7,5,4);R(g,'#4a3a3a',7,9,2,2);
@@ -1052,24 +1071,29 @@ function pickSay(r){
  return[['봄꽃이 예뻐요','따뜻해서 좋아요'],['시원한 개울이 좋아요','여름이다!'],['단풍이 곱네요','수확의 계절이에요'],['눈이다!','따뜻한 차가 그리워요']][si][rnd()*2|0];
 }
 function syncAnimals(){
- const allF=[],allR=[];for(let i=0;i<W*H;i++){if(S.bld[i]===B_FIELD)allF.push(i);else if(S.bld[i]===B_RANCH)allR.push(i)}
- animals=animals.filter(a=>a.type==='chicken'?S.bld[a.home]===B_FIELD:(S.bld[a.home]===B_RANCH||S.bld[a.home]===B_FIELD));
- let ch=animals.filter(a=>a.type==='chicken').length,cw=animals.length-ch;
- const wc=Math.min(8,allF.length),ww=Math.min(10,allR.length*2+Math.floor(allF.length/3));
+ const allF=[],allR=[],allH=[];for(let i=0;i<W*H;i++){const b=S.bld[i];if(b===B_FIELD)allF.push(i);else if(b===B_RANCH)allR.push(i);else if(b===B_HOUSE)allH.push(i)}
+ const isPet=a=>a.type==='dog'||a.type==='cat',isLive=a=>a.type==='cow'||a.type==='pig'||a.type==='sheep';
+ animals=animals.filter(a=>a.type==='chicken'?S.bld[a.home]===B_FIELD:isPet(a)?S.bld[a.home]===B_HOUSE:(S.bld[a.home]===B_RANCH||S.bld[a.home]===B_FIELD));
+ const cnt=t=>animals.filter(a=>a.type===t).length,trim=(f,n)=>{let ex=n;animals=animals.filter(a=>!(f(a)&&ex-->0))};
+ const wc=Math.min(8,allF.length),ww=Math.min(12,allR.length*2+Math.floor(allF.length/3));
  let k=0;
- while(ch<wc){animals.push(mkAnimal('chicken',allF[k++%allF.length]));ch++}
+ while(cnt('chicken')<wc)animals.push(mkAnimal('chicken',allF[k++%allF.length]));
  const ch2=allR.length?allR:allF;
- while(cw<ww&&ch2.length){animals.push(mkAnimal('cow',ch2[k++%ch2.length]));cw++}
- let exC=ch-wc,exW=cw-ww;animals=animals.filter(a=>!(a.type==='chicken'?exC-->0:exW-->0));
+ while(animals.filter(isLive).length<ww&&ch2.length){const t=['cow','pig','sheep'].reduce((p,q)=>cnt(q)<cnt(p)?q:p);animals.push(mkAnimal(t,ch2[k++%ch2.length]))}
+ trim(a=>a.type==='chicken',cnt('chicken')-wc);trim(isLive,animals.filter(isLive).length-ww);
+ const dw=Math.min(3,Math.floor(allH.length/4)),cwn=Math.min(4,Math.floor(allH.length/3));
+ while(cnt('dog')<dw)animals.push(mkAnimal('dog',allH[(k++*5+1)%allH.length]));
+ while(cnt('cat')<cwn)animals.push(mkAnimal('cat',allH[(k++*3+2)%allH.length]));
+ trim(a=>a.type==='dog',cnt('dog')-dw);trim(a=>a.type==='cat',cnt('cat')-cwn);
 }
-function mkAnimal(type,home){const hx=home%W,hy=(home/W)|0;return{type,home,x:hx+.5,y:hy+.5,tx:hx+.5,ty:hy+.5,pause:rnd()*3,dir:1}}
+function mkAnimal(type,home){const hx=home%W,hy=(home/W)|0;return{type,v:type==='dog'?(rnd()*2|0):type==='cat'?(rnd()*3|0):0,home,x:hx+.5,y:hy+.5,tx:hx+.5,ty:hy+.5,pause:rnd()*3,dir:1}}
 function stepAnimal(a,dt){
  if(a.pause>0){a.pause-=dt;return}
- const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=(a.type==='cow'?.28:.45)*dt;
- if(d<=sp){a.x=a.tx;a.y=a.ty;a.pause=1+rnd()*4;const hx=a.home%W+.5,hy=((a.home/W)|0)+.5;
-  for(let t=0;t<6;t++){const nx=hx+(rnd()-.5)*4.4,ny=hy+(rnd()-.5)*4.4,tx=Math.floor(nx),ty=Math.floor(ny);
+ const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=({cow:.28,pig:.3,sheep:.3,dog:.62,cat:.42,chicken:.45}[a.type]||.4)*dt,pet=a.type==='dog'||a.type==='cat';
+ if(d<=sp){a.x=a.tx;a.y=a.ty;a.pause=(a.type==='cat'?2+rnd()*7:1+rnd()*4);const R4=pet?(a.type==='dog'?6:4.2):4.4;const hx=a.home%W+.5,hy=((a.home/W)|0)+.5;
+  for(let t=0;t<6;t++){const nx=hx+(rnd()-.5)*R4,ny=hy+(rnd()-.5)*R4,tx=Math.floor(nx),ty=Math.floor(ny);
    if(!inb(tx,ty))continue;const ti=idx(tx,ty),b=S.bld[ti],te=S.terr[ti];
-   if(te===WATER||te===FOREST||!zoneOpen(tx,ty))continue;if(b&&b!==B_ROAD&&b!==B_FLOWER&&b!==B_FIELD)continue;
+   if(te===WATER||te===FOREST||!zoneOpen(tx,ty))continue;if(b&&b!==B_ROAD&&b!==B_FLOWER&&b!==B_FIELD&&b!==B_STONE)continue;
    a.tx=nx;a.ty=ny;break}
  }else{a.x+=dx/d*sp;a.y+=dy/d*sp;if(Math.abs(dx)>.01)a.dir=dx>0?1:-1}
 }
@@ -1464,7 +1488,7 @@ function drawPerson(sx,sy,o,vis,t){
  ctx.save();ctx.translate(sx,sy);ctx.scale(o.dir===-1?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();ctx.globalAlpha=1;
 }
 function drawAnimal(a,t){
- const ts=cam.ts,s=ts/32,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=a.pause<=0?(((t*5)|0)%2):0,spr=animalSpr(a.type,fr),w=spr.width*s,h=spr.height*s;
+ const ts=cam.ts,s=ts/32,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,fr=a.pause<=0?(((t*5)|0)%2):0,spr=animalSpr(a.type,fr,a.v),w=spr.width*s,h=spr.height*s;
  ctx.fillStyle='rgba(30,16,50,.25)';ctx.fillRect(sx-w*.4,sy-1.5*s,w*.8,2.5*s);
  ctx.save();ctx.translate(sx,sy);ctx.scale(a.dir<0?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();
 }
@@ -1607,7 +1631,7 @@ function giveHarvest(n){const c=S.contest;if(!c||c.si!==2)return;n=Math.min(n,Ma
 /* ---- 도감 ---- */
 const DEX={
  b:{n:'건물',items:()=>TOOLS.filter(t=>t.b||t.k==='plant').map(t=>[t.k,t.n]),need:0,rew:300},
- a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['butterfly','나비'],['firefly','반딧불']],need:0,rew:100},
+ a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['pig','돼지'],['sheep','양'],['dog','강아지'],['cat','고양이'],['butterfly','나비'],['firefly','반딧불']],need:0,rew:100},
  v:{n:'손님',items:()=>VTYPES.map(v=>[v.k,v.n]),need:0,rew:150},
  s:{n:'계절',items:()=>SEASONS.map((s,i)=>[String(i),s]),need:0,rew:50},
  p:{n:'주민',items:()=>NAMES.map(n=>[n,n]),need:12,rew:200}
@@ -1620,7 +1644,7 @@ function dexAdd(cat,key,silent){const L=S.dex[cat];if(!L||L.includes(key))return
  hudDirty=true}
 function dexTick(){
  dexAdd('s',String(seasonIdx()));
- if(animals.some(a=>a.type==='chicken'))dexAdd('a','chicken');if(animals.some(a=>a.type==='cow'))dexAdd('a','cow');
+ for(const t of ['chicken','cow','pig','sheep','dog','cat'])if(animals.some(a=>a.type===t))dexAdd('a',t);
  const n=nightAmt(),si=seasonIdx();if(ana.L.flower.length&&si<3&&n<.5)dexAdd('a','butterfly');if(n>.3&&si<3)dexAdd('a','firefly');
  if(ana.roadN)dexAdd('b','road',!dexLoud);if(ana.bridgeN)dexAdd('b','bridge',!dexLoud);for(const k of BKEY.slice(3))if(ana.cnt[k]||(k==='stonepath'&&ana.stoneN))dexAdd('b',k,!dexLoud);
 }
