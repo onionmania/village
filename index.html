@@ -106,14 +106,24 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 #zoom .cb.dim{opacity:.45}
 /* 가로 화면: 상단 메뉴·자원·의뢰를 왼쪽 열로 옮겨 게임 화면을 넓게 */
 @media (orientation:landscape) and (min-width:640px){
- #hud{left:0;right:auto;top:0;bottom:0;width:232px;max-width:232px;margin:0;padding:calc(6px + env(safe-area-inset-top)) 6px 6px calc(6px + env(safe-area-inset-left));overflow-y:auto;scrollbar-width:none;pointer-events:none}
- #hud::-webkit-scrollbar{display:none}
- #hud .chip{flex:0 0 calc(50% - 3px)}
- #hud #season{flex:1 0 calc(100% - 46px)}
- #hud #stats{display:flex;flex-wrap:wrap;gap:3px 8px}
- #dock{left:232px;right:0;width:auto;transform:none;background:none}
+ #hud{left:0;right:auto;top:0;bottom:auto;width:124px;max-width:124px;margin:0;padding:calc(6px + env(safe-area-inset-top)) 6px 6px calc(6px + env(safe-area-inset-left));overflow:visible;pointer-events:none}
+ #hud .chip{flex:0 0 100%;padding:3px 6px}
+ #hud .chip b{font-size:13px;letter-spacing:0}
+ #hud #season{flex:1 0 calc(100% - 44px);padding:3px 5px}
+ #hud #sname{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #hud .ctl .cb{min-width:34px;width:34px}
+ #hud #quest{flex:0 0 100%}
+ #hud #stats{display:none}
+ /* 의뢰 패널: 접힌 상태는 자원 칸과 같은 폭, 누르면 넓게 펼쳐져 전체 안내를 보여요 */
+ #hud.qopen #quest,#hud.qopen #stats{flex:0 0 min(340px,calc(100vw - 16px));width:min(340px,calc(100vw - 16px));position:relative;z-index:6}
+ #hud.qopen #stats{display:flex;flex-wrap:wrap;gap:3px 8px}
+ #hud:not(.qopen) #quest .qh{flex-direction:column;gap:1px;font-size:11px}
+ #hud:not(.qopen) #qLabel{display:none}
+ #hud:not(.qopen) #quest{min-width:0;width:100%;max-width:100%;overflow:hidden}
+ #hud:not(.qopen) #quest .qh>span:first-child{display:block;max-width:100%}
+ #dock{left:124px;right:0;width:auto;transform:none;background:none}
  #side{left:auto;right:8px;top:8px;bottom:auto}
- #info,#confirm{left:240px}
+ #info,#confirm{left:132px}
 }
 /* 가로 화면(태블릿 가로·PC): 하단 도구줄을 가운데 모아 너무 늘어나지 않게, 큰 화면에선 글자·버튼 키움 */
 @media (min-width:900px){
@@ -729,6 +739,7 @@ const TOOLS=[
  {k:'demolish',n:'철거',sp:'demo',desc:'건물을 허물고 비용의 절반을 돌려받아요.'}
 ];
 const TOOL=Object.fromEntries(TOOLS.map(t=>[t.k,t]));
+['field','flower','lamp','fountain','fence','bench','plant'].forEach(k=>{if(TOOL[k])TOOL[k].multi=true}); /* 길처럼 여러 칸을 눌러 계획한 뒤 한 번에 짓기 */
 const CATS=[{k:'basic',n:'기본',t:['road','house','field','well','bridge']},{k:'prod',n:'생산',t:['lumber','quarry','ranch','windmill','mill','bakery','dairy']},{k:'shop',n:'상점',t:['market','cafe','post']},{k:'deco',n:'꾸미기',t:['flower','lamp','fountain','fence','bench','plant','stonepath']},{k:'tool',n:'도구',t:['clear','demolish']}];
 let curCat='basic',barOpen=false;
 const catOf=k=>{const c=CATS.find(c=>c.t.includes(k));return c?c.k:''};
@@ -962,7 +973,7 @@ function updateConfirm(){
  if(draft.tool==='demolish'){const r={};for(const i of draft.tiles){const def=TOOLS.find(t=>t.b===S.bld[i]);if(def&&def.cost)for(const k in def.cost)r[k]=(r[k]||0)+Math.floor(def.cost[k]/2)}txt+=' · 돌려받기 '+costHtml(r)}
  else if(draft.tool==='clear')txt+=' · 나무 +'+(3*n);
  else txt+=' · '+costHtml(draftCost(draft.tool,n));
- $('cfText').innerHTML=txt+'<small>'+(T.multi?'칸을 더 누르면 이어서 추가, 다시 누르면 빠져요':draft.tool==='house'?'같은 칸을 다시 누르면 집 모양이 바뀌어요':FLIP_TOOLS.has(draft.tool)?'같은 칸을 다시 누르면 좌우가 뒤집혀요':'같은 칸을 한 번 더 눌러도 지어져요')+'</small>';
+ $('cfText').innerHTML=txt+'<small>'+(T.multi?'칸을 더 누르면 이어서 추가, 다시 누르면 빠져요. 짓기로 확정해요':draft.tool==='house'?'같은 칸을 다시 누르면 집 모양이 바뀌어요':FLIP_TOOLS.has(draft.tool)?'같은 칸을 다시 누르면 좌우가 뒤집혀요':'짓기 버튼을 눌러 확정해요')+'</small>';
  $('cfRot').style.display=FLIP_TOOLS.has(draft.tool)?'':'none';$('cfShape').style.display=draft.tool==='house'?'':'none';
  $('cfYes').textContent=draft.tool==='demolish'?'철거':draft.tool==='clear'?'베기':'짓기';
  el.classList.add('show');
@@ -1969,7 +1980,7 @@ function endPtr(e){
  if(downInfo&&downInfo.id===e.pointerId&&e.type==='pointerup'){
   const t=toTile(p[0],p[1]);
   if((mode==='tap'||mode==='handtap')&&inb(t[0],t[1])&&!zoneOpen(t[0],t[1])){askZone(zoneOf(t[0],t[1]))}
-  else if(mode==='tap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(TOOL[S.tool].multi){if(draft&&draft.tool===S.tool&&draft.set.has(i))removeDraft(i);else addDraft(S.tool,t[0],t[1],false)}else if(draft&&draft.tool===S.tool&&draft.tiles.length===1&&draft.tiles[0]===i){if(FLIP_TOOLS.has(S.tool))houseCycle(i,false);else confirmDraft()}else{draft=null;if(addDraft(S.tool,t[0],t[1],false))updateConfirm()}}}
+  else if(mode==='tap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(TOOL[S.tool].multi){if(draft&&draft.tool===S.tool&&draft.set.has(i))removeDraft(i);else addDraft(S.tool,t[0],t[1],false)}else if(draft&&draft.tool===S.tool&&draft.tiles.length===1&&draft.tiles[0]===i){if(FLIP_TOOLS.has(S.tool))houseCycle(i,false)}else{draft=null;if(addDraft(S.tool,t[0],t[1],false))updateConfirm()}}}
   else if(mode==='paint'&&draftToggle>=0){removeDraft(draftToggle);draftToggle=-1}
   else if(mode==='handtap'){if(inb(t[0],t[1])){const i=idx(t[0],t[1]);if(S.bld[i])openInfo(i);else{closeInfo();if(S.terr[i]===FOREST)toast('숲이에요. 벌목 도구로 벨 수 있어요');else if(S.terr[i]===WATER)toast('개울이에요. 다리를 놓아 건널 수 있어요');else if(S.terr[i]===HILL)toast('언덕이에요. 채석장을 붙여 지으면 돌을 캐요')}}else closeInfo()}
  }
