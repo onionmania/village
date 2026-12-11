@@ -1623,7 +1623,7 @@ function drawPerson(sx,sy,o,vis,t){
  const s=cam.ts/32*PERSON_SCALE,p=posOf(o);
  if(o._lx!==undefined){const dx=p[0]-o._lx,dy=p[1]-o._ly;if(Math.abs(dx)+Math.abs(dy)>.0004){const sxd=dx-dy;if(Math.abs(sxd)>.0002)o.dir=sxd>0?1:-1;o.mv=3}else if(o.mv>0)o.mv--}
  o._lx=p[0];o._ly=p[1];
- const wk=!vis&&window.ART&&ART.walk4,fr=o.mv>0?(wk?(((t*8+(o.home||0))|0)%4):(((t*7)|0)%2)):(wk?1:0),ns=window.ART&&ART.person(vis?1:0,vis?(o.vt||0):(o.d||0),fr),spr=ns||personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),k2=ns?cam.ts/64*PERSON_SCALE:s,w=spr.width*k2,h=spr.height*k2;
+ const wk=window.ART&&ART.walk4,fr=o.mv>0?(wk?(((t*8+(o.home||0))|0)%4):(((t*7)|0)%2)):(wk?1:0),ns=window.ART&&ART.person(vis?1:0,vis?(o.vt||0):(o.d||0),fr),spr=ns||personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),k2=ns?cam.ts/64*PERSON_SCALE:s,w=spr.width*k2,h=spr.height*k2;
  const ga=vis?Math.max(0,o.fade!==undefined?o.fade:1):1;
  ctx.globalAlpha=ga;shadow(sx,sy,0,5.2*s,2.1*s,.26);
  ctx.save();ctx.translate(sx,sy);ctx.scale(o.dir===-1?-1:1,1);
