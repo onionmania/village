@@ -252,7 +252,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 <div id="info" class="panel"></div>
 <div id="confirm" class="panel" role="dialog" aria-label="건설 확인"><div id="cfText"></div><div class="cfb"><button id="cfShape" style="display:none">모양</button><button id="cfRot" style="display:none">↔ 방향</button><button id="cfNo">취소</button><button id="cfYes">짓기</button></div></div>
 <div id="dock"><div id="bar"></div><div id="tabs"></div></div>
-<div id="side"><button class="cb" id="bReq">부탁<i id="nReq"></i></button><button class="cb" id="bOrd">주문<i id="nOrd"></i></button><button class="cb" id="bCon">대회<i id="nCon"></i></button><button class="cb" id="bDex">도감</button></div>
+<div id="side"><button class="cb" id="bReq">부탁<i id="nReq"></i></button><button class="cb" id="bOrd">주문<i id="nOrd"></i></button><button class="cb" id="bDex">도감</button></div>
 <div id="toast"></div>
 <div id="modal"><div class="box panel" id="mbox"></div></div>
 
@@ -1660,7 +1660,7 @@ function tick(){
  if(visitorsL.length<3&&ana.L.cafe.length&&rnd()<.05)spawnVisitor();
  S.coin=Math.min(S.coin,999999);
  if(TEST_INF){S.coin=S.wood=S.grain=S.stone=99999}
- tickReqs();tickOrders();contestTick();dexTick();if(!dexLoud&&S.time>3)dexLoud=true;refreshPanel();
+ tickReqs();tickOrders();dexTick();if(!dexLoud&&S.time>3)dexLoud=true;refreshPanel();
  checkQuest();
  analyze();syncResidents();syncAnimals();hudDirty=true;
  saveDirty=true;
@@ -1726,14 +1726,6 @@ function renderPanel(){
    h+='<div class="li"><div class="lt"><b>'+q.name+'</b> <span class="hearts">'+hearts+'</span><br>"'+reqText(q)+'"<br><small>보상: 코인 '+q.reward+' · 호감 +1'+(q.type==='near'?' · 조건이 맞으면 저절로 완료':' · 가진 수량 '+Math.floor(S[q.k]))+'</small></div><div class="lb">'+
     (q.type==='give'?'<button data-a="give" data-i="'+ix+'"'+(S[q.k]<q.n?' disabled':'')+'>전달</button>':'')+'<button class="sub" data-a="look" data-i="'+ix+'">위치</button><button class="sub" data-a="skip" data-i="'+ix+'">다음에</button></div></div>'});
   h+='<p class="note">호감이 오를수록 그 집 만족도가 올라가요 (♥ 1개당 +2).</p>';
- }else if(panelKind==='con'){
-  const c=S.contest;h='<h2>계절 대회</h2>';
-  if(c){const C=CONTESTS[c.si],sc=C.score(c),left=Math.max(0,Math.ceil(SEASON_LEN-(S.time%SEASON_LEN)));
-   h+='<div class="li"><div class="lt"><b>'+C.n+'</b><br>'+C.desc+'<br>지금 점수: <b>'+sc+'</b> '+C.unit+' · 남은 시간 약 '+left+'초<br><small>'+C.th.map((v,i)=>MEDAL[i]+' '+v+(sc>=v?' ✓':'')).join(' · ')+'</small></div></div>';
-   if(c.si===2)h+='<div class="li"><div class="lt">가진 곡식 '+Math.floor(S.grain)+'</div><div class="lb"><button data-a="h10">10 바치기</button><button data-a="hall" class="sub">전부 바치기</button></div></div>'}
-  else h+='<p>지금은 열린 대회가 없어요. 계절마다 중반쯤 대회가 열려요 (주민 4명 이상).</p>';
-  const cntM=[0,0,0];S.trophies.forEach(x=>cntM[x.m]++);
-  h+='<p class="note">트로피: 금 '+cntM[2]+' · 은 '+cntM[1]+' · 동 '+cntM[0]+'</p>';
  }else if(panelKind==='dex'){
   h='<h2>수집 도감</h2>';
   for(const cat in DEX){const D=DEX[cat],items=D.items(),got=S.dex[cat],need=D.need||items.length;
@@ -1749,32 +1741,11 @@ function renderPanel(){
  $('pClose').onclick=()=>{$('modal').classList.remove('show');panelKind=null};
  box.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,i=+b.dataset.i;
   if(panelKind==='req'){const q=S.reqs[i];if(!q)return;if(a==='give')giveReq(q);else if(a==='skip'){S.reqs=S.reqs.filter(x=>x!==q);S.reqCd=30;renderPanel();hudDirty=true}else if(a==='look'){$('modal').classList.remove('show');panelKind=null;focusTile(q.home);openInfo(q.home)}}
-  else if(panelKind==='con'){if(a==='h10')giveHarvest(10);else if(a==='hall')giveHarvest(9999)}
   else{const o=S.orders[i];if(!o)return;if(a==='send')sendOrder(o);else dropOrder(o)}});
  box.scrollTop=sc;
 }
 function focusTile(i){const x=i%W,y=(i/W)|0;cam.x=Math.round((uiLeft+vw)/2-(x-y)*cam.ts/2);cam.y=Math.round((uiTop+uiBot)/2-(x+y+1)*cam.ts/4);clampCam()}
-/* ---- 계절 대회 ---- */
-const CONTESTS=[
- {k:'flower',n:'봄 꽃밭 대회',desc:'봄이 끝날 때 꽃밭 수로 겨뤄요.',unit:'꽃밭',th:[4,8,14],score:c=>ana.cnt.flower},
- {k:'tour',n:'여름 손님맞이 대회',desc:'대회 동안 맞이한 방문객 수로 겨뤄요.',unit:'명',th:[5,12,25],score:c=>Math.floor(S.visitors-c.v0)},
- {k:'harvest',n:'가을 수확제',desc:'곡식을 바친 만큼 점수가 올라가요. 아래 버튼으로 바쳐요.',unit:'곡식',th:[20,50,100],score:c=>c.given||0},
- {k:'snow',n:'겨울 눈 축제',desc:'겨울이 끝날 때 마을 미관 점수로 겨뤄요.',unit:'미관',th:[20,40,70],score:c=>ana.st.beauty}
-];
-const MEDAL=['동','은','금'],MEDAL_REW=[30,80,150];
 const seasonKey=()=>Math.floor(S.time/SEASON_LEN);
-function contestTick(){
- const key=seasonKey(),prog=(S.time%SEASON_LEN)/SEASON_LEN;
- if(S.contest&&S.contest.key!==key)endContest();
- if(!S.contest&&S.contestKey!==key&&prog>=.3&&prog<.8&&ana.st.pop>=4){const si=seasonIdx();S.contest={si,key,v0:S.visitors,given:0};S.contestKey=key;const C=CONTESTS[si];toast(C.n+'가 열렸어요! 왼쪽 "대회" 버튼에서 확인해요',3800,true);sfx.season();hudDirty=true}
-}
-function endContest(){
- const c=S.contest;if(!c)return;S.contest=null;const C=CONTESTS[c.si],sc=C.score(c);let m=-1;C.th.forEach((v,i)=>{if(sc>=v)m=i});
- if(m>=0){S.coin+=MEDAL_REW[m];S.trophies.push({k:C.k,m,y:Math.floor(c.key/4)+1});toast(C.n+' 결과: '+MEDAL[m]+'메달! 코인 +'+MEDAL_REW[m],4200,true);sfx.quest()}
- else toast(C.n+' 결과: 아쉽게 메달을 놓쳤어요. 다음엔 더 잘할 수 있어요',3600);
- hudDirty=true;refreshPanel();
-}
-function giveHarvest(n){const c=S.contest;if(!c||c.si!==2)return;n=Math.min(n,Math.floor(S.grain));if(n<=0){toast('바칠 곡식이 없어요');return}S.grain-=n;c.given=(c.given||0)+n;sfx.place();refreshPanel();hudDirty=true}
 /* ---- 도감 ---- */
 const DEX={
  b:{n:'건물',items:()=>TOOLS.filter(t=>t.b||t.k==='plant').map(t=>[t.k,t.n]),need:0,rew:300},
@@ -1849,7 +1820,6 @@ function updateHUD(){
  CATS.forEach(c=>{const b=$('tab-'+c.k);if(b)b.classList.toggle('pulse',!!nt&&S.tool!==nt&&unlocked(nt)&&catOf(nt)===c.k&&!(barOpen&&curCat===c.k))});
  for(const k of GOODS){$('v'+k).textContent=Math.floor(S[k]);const show=S[k]>=1||(k==='flour'&&ana.cnt.mill)||(k==='bread'&&ana.cnt.bakery)||(k==='milk'&&ana.cnt.ranch)||(k==='cheese'&&ana.cnt.dairy);$('gd'+k).classList.toggle('on',!!show)}
  $('bReq').classList.toggle('hide',!ana.st.houses&&!S.reqs.length);const nr=S.reqs.length;$('nReq').textContent=nr;$('nReq').classList.toggle('on',nr>0);
- $('bCon').classList.toggle('hide',!S.contest&&!S.trophies.length);$('nCon').textContent='!';$('nCon').classList.toggle('on',!!S.contest);
  $('bOrd').classList.toggle('hide',!unlocked('post'));const no=S.orders.filter(orderReady).length;$('nOrd').textContent=no||S.orders.length;$('nOrd').classList.toggle('on',S.orders.length>0);$('nOrd').style.background=no?'#4fa34a':'';
  updateBarState();
 }
@@ -2056,7 +2026,7 @@ $('bMenu').onclick=showMenu;
 
 $('quest').onclick=()=>{$('quest').classList.toggle('open');$('hud').classList.toggle('qopen',$('quest').classList.contains('open'));measureUI();clampCam()};
 $('zUndo').onclick=undo;$('zRedo').onclick=redo;updateRedoBtn();
-$('bReq').onclick=()=>openPanel('req');$('bCon').onclick=()=>openPanel('con');$('bDex').onclick=()=>openPanel('dex');$('bOrd').onclick=()=>openPanel('ord');
+$('bReq').onclick=()=>openPanel('req');$('bDex').onclick=()=>openPanel('dex');$('bOrd').onclick=()=>openPanel('ord');
 $('cfRot').onclick=()=>houseCycleAll(true);$('cfShape').onclick=()=>houseCycleAll(false);$('cfYes').onclick=confirmDraft;$('cfNo').onclick=cancelDraft;
 window.addEventListener('resize',()=>{resize()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S)save()});
