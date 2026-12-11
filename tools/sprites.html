@@ -26,6 +26,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #2a7ea3;outline-offse
 .btn.ok{background:#8fd57a}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chip{border:2px solid var(--edge);background:var(--paper);border-radius:999px;padding:3px 12px;font-size:14px;box-shadow:0 2px 0 var(--edge2)}
+.chip.full{background:#eaf7dc;border-color:var(--leaf);color:#3d6b24}
+.chip small{opacity:.75;font-size:12px;margin-left:4px}
 .chip.on{background:#d9f0b8;border-color:var(--leaf)}
 .bar{position:sticky;top:0;z-index:5;background:linear-gradient(#8cc06a 70%,rgba(140,192,106,0));padding:6px 0 10px}
 .bar .panel{margin:0}
@@ -434,13 +436,22 @@ function render(){
  $('empty').hidden=list.length>0;
  var total=list.length,dn=list.filter(function(it){return state.done[cardKey(it)]}).length;
  $('cnt').textContent=total+'개 · 완료 '+dn;
+ chipStat();
+}
+function chipStat(){
+ var cc=$('catChips');if(!cc)return;
+ [].forEach.call(cc.children,function(b){var k=b.dataset.k;if(!k)return;
+  var arr=(state.mode==='sheet'?SHEETS:ITEMS).filter(function(it){return k==='all'||it.c===k});
+  var dn=arr.filter(function(it){return state.done[cardKey(it)]}).length,full=arr.length>0&&dn===arr.length;
+  b.classList.toggle('full',full);b.innerHTML='';b.appendChild(document.createTextNode((full?'✓ ':'')+b.dataset.n));
+  var s=document.createElement('small');s.textContent=full?'완료':dn+'/'+arr.length;b.appendChild(s)})
 }
 function syncMode(){$('seasonRow').hidden=(state.mode==='sheet')}
 function buildChips(){
  var mc=$('modeChips');[['sheet','시트로 한 번에 (계절 4줄)'],['single','한 장씩']].forEach(function(m){var b=el('button','chip'+(m[0]===state.mode?' on':''),m[1]);b.onclick=function(){state.mode=m[0];[].forEach.call(mc.children,function(c){c.classList.remove('on')});b.classList.add('on');syncMode();render()};mc.appendChild(b)});
  var sc=$('seasonChips');SEASONS.forEach(function(s){var b=el('button','chip'+(s.k===state.season?' on':''),s.n);b.onclick=function(){state.season=s.k;[].forEach.call(sc.children,function(c){c.classList.remove('on')});b.classList.add('on');render()};sc.appendChild(b)});
  var cc=$('catChips');var all=[{k:'all',n:'전체'}].concat(CATS);
- all.forEach(function(c){var b=el('button','chip'+(c.k===state.cat?' on':''),c.n);b.onclick=function(){state.cat=c.k;[].forEach.call(cc.children,function(x){x.classList.remove('on')});b.classList.add('on');render()};cc.appendChild(b)});
+ all.forEach(function(c){var b=el('button','chip'+(c.k===state.cat?' on':''),c.n);b.dataset.k=c.k;b.dataset.n=c.n;b.onclick=function(){state.cat=c.k;[].forEach.call(cc.children,function(x){x.classList.remove('on')});b.classList.add('on');render()};cc.appendChild(b)});
 }
 $('styleBox').textContent=STYLE+'\n\n'+BG;
 $('copyStyle').onclick=function(){copy(STYLE+'\n\n'+BG,'스타일 문장을 복사했어요')};
