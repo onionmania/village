@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 #hud>*{pointer-events:auto}
 .row{display:flex;gap:5px;align-items:stretch}
 #season{flex:1.15;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 6px}
-#season canvas{width:18px;height:18px;image-rendering:pixelated;flex:none}
+#season canvas{width:18px;height:18px;image-rendering:auto;flex:none}
 #season .st{flex:1;min-width:0;line-height:1.1}
 #sname{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:6px;border-radius:4px;background:#e9d6a6;overflow:hidden;margin-top:3px}
@@ -43,14 +43,14 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 .cb.on{background:#d9f0b8;border-color:var(--leaf)}
 .cb svg{width:16px;height:16px;fill:var(--ink)}
 .chip{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:3px 5px}
-.chip canvas{width:16px;height:16px;image-rendering:pixelated;flex:none}
+.chip canvas{width:16px;height:16px;image-rendering:auto;flex:none}
 .chip .v{line-height:1;min-width:0}
 .chip b{display:block;font-weight:400;font-size:13px;overflow:hidden;text-overflow:ellipsis}
 .chip small{display:block;font-size:9px;color:var(--ink2);margin-top:1px;white-space:nowrap}
 .chip small.up{color:#2f8a45}.chip small.dn{color:var(--berry)}
 #stats{font-size:11.5px;padding:2px 8px;gap:2px 9px;flex-wrap:wrap;align-items:center;display:flex}
 #stats span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
-#stats canvas{width:14px;height:14px;image-rendering:pixelated}
+#stats canvas{width:14px;height:14px;image-rendering:auto}
 #quest{padding:6px 10px 7px;cursor:pointer}
 #quest .qh{display:flex;justify-content:space-between;gap:8px;font-size:13px}
 #quest .qh b{font-weight:400;color:#c4631b}
@@ -208,7 +208,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 
 <div id="hud">
   <div class="row">
-    <div id="season" class="panel"><canvas id="sicon" width="8" height="8"></canvas>
+    <div id="season" class="panel"><canvas id="sicon" width="24" height="24"></canvas>
       <div class="st"><div id="sname">봄 · 1년차</div><div class="bar"><i id="sfill"></i></div></div></div>
     <div class="ctl">
 
@@ -218,22 +218,22 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
     </div>
   </div>
   <div class="row">
-    <div class="chip panel"><canvas id="icCoin" width="8" height="8"></canvas><div class="v"><b id="vCoin">0</b><small id="rCoin">&nbsp;</small></div></div>
-    <div class="chip panel"><canvas id="icWood" width="8" height="8"></canvas><div class="v"><b id="vWood">0</b><small id="rWood">&nbsp;</small></div></div>
-    <div class="chip panel"><canvas id="icGrain" width="8" height="8"></canvas><div class="v"><b id="vGrain">0</b><small id="rGrain">&nbsp;</small></div></div>
-    <div class="chip panel"><canvas id="icStone" width="8" height="8"></canvas><div class="v"><b id="vStone">0</b><small id="rStone">&nbsp;</small></div></div>
+    <div class="chip panel"><canvas id="icCoin" width="24" height="24"></canvas><div class="v"><b id="vCoin">0</b><small id="rCoin">&nbsp;</small></div></div>
+    <div class="chip panel"><canvas id="icWood" width="24" height="24"></canvas><div class="v"><b id="vWood">0</b><small id="rWood">&nbsp;</small></div></div>
+    <div class="chip panel"><canvas id="icGrain" width="24" height="24"></canvas><div class="v"><b id="vGrain">0</b><small id="rGrain">&nbsp;</small></div></div>
+    <div class="chip panel"><canvas id="icStone" width="24" height="24"></canvas><div class="v"><b id="vStone">0</b><small id="rStone">&nbsp;</small></div></div>
   </div>
   <div id="stats" class="panel">
-    <span><canvas id="icStar" width="8" height="8"></canvas>평점 <b id="vRate">0.0</b></span>
-    <span><canvas id="icHeart" width="8" height="8"></canvas>만족도 <b id="vSat">-</b></span>
-    <span><canvas id="icFlower" width="8" height="8"></canvas>관광 <b id="vTour">0</b></span>
-    <span><canvas id="icBeauty" width="8" height="8"></canvas>미관 <b id="vBeauty">0</b></span>
+    <span><canvas id="icStar" width="24" height="24"></canvas>평점 <b id="vRate">0.0</b></span>
+    <span><canvas id="icHeart" width="24" height="24"></canvas>만족도 <b id="vSat">-</b></span>
+    <span><canvas id="icFlower" width="24" height="24"></canvas>관광 <b id="vTour">0</b></span>
+    <span><canvas id="icBeauty" width="24" height="24"></canvas>미관 <b id="vBeauty">0</b></span>
     <span>주민 <b id="vPop">0</b>명</span>
     <span>방문객 <b id="vVis">0</b>명</span>
-    <span class="gd" id="gdflour"><canvas id="icflour" width="8" height="8"></canvas>밀가루 <b id="vflour">0</b></span>
-    <span class="gd" id="gdbread"><canvas id="icbread" width="8" height="8"></canvas>빵 <b id="vbread">0</b></span>
-    <span class="gd" id="gdmilk"><canvas id="icmilk" width="8" height="8"></canvas>우유 <b id="vmilk">0</b></span>
-    <span class="gd" id="gdcheese"><canvas id="iccheese" width="8" height="8"></canvas>치즈 <b id="vcheese">0</b></span>
+    <span class="gd" id="gdflour"><canvas id="icflour" width="24" height="24"></canvas>밀가루 <b id="vflour">0</b></span>
+    <span class="gd" id="gdbread"><canvas id="icbread" width="24" height="24"></canvas>빵 <b id="vbread">0</b></span>
+    <span class="gd" id="gdmilk"><canvas id="icmilk" width="24" height="24"></canvas>우유 <b id="vmilk">0</b></span>
+    <span class="gd" id="gdcheese"><canvas id="iccheese" width="24" height="24"></canvas>치즈 <b id="vcheese">0</b></span>
   </div>
   <div id="quest" class="panel" title="눌러서 안내 접기/펼치기">
     <div class="qh"><span>의뢰 <b id="qNum">1/7</b> · <span id="qTitle"></span></span><span id="qLabel"></span></div>
@@ -338,7 +338,7 @@ const IC={ /* 8x8 아이콘 */
  cheese:["........","......k.","....kkyk","..kkyyyk",".kyyYyyk","kyyyyyYk","kYyyyyyk","kkkkkkkk"],
  petal:["..p..p..",".ppppp..","pppyypp.",".ppyypp.","..pppp..","...gg...","..g..g..","........"]
 };
-const SEAS_ICON=['petal','sun','leaf','snow'];
+const SEAS_ICON=['petal','sun','maple','snow'];
 
 const PAL_SEASON={
  grass:['#93d36b','#6fbf4a','#b9c24e','#eef3f8'],
@@ -1824,7 +1824,7 @@ function update(dt){
 
 /* ============ HUD / UI ============ */
 const ICON_URL={};
-function iconCanvas(el,name,P){const g=el.getContext('2d');g.clearRect(0,0,8,8);drawMap(g,IC[name],P,8)}
+function iconCanvas(el,name,P){const g=el.getContext('2d');if(window.ICO_IMG){const k=ART_ICO_NAMES.indexOf(name);if(k>=0){g.clearRect(0,0,el.width,el.height);g.imageSmoothingEnabled=true;g.drawImage(ICO_IMG,k*24,0,24,24,0,0,el.width,el.height);return}}g.clearRect(0,0,el.width,el.height);const t=mk(8,8);drawMap(t.getContext('2d'),IC[name==='maple'?'leaf':name],P,8);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,el.width,el.height)}
 function updateHUD(){
  const st=ana.st,r=ana.rate,si=seasonIdx();
  $('vCoin').textContent=Math.floor(S.coin);$('vWood').textContent=Math.floor(S.wood);$('vGrain').textContent=Math.floor(S.grain);$('vStone').textContent=Math.floor(S.stone);
@@ -2058,8 +2058,9 @@ window.addEventListener('pagehide',()=>{if(S)save()});
 
 /* ============ 시작 ============ */
 for(let i=0;i<4;i++)ATL.push(buildAtlas(i));
-(function initIcons(){const P=ATL[0].P;['coin','wood','grain','stone','flour','bread','milk','cheese'].forEach(k=>{const c=mk(8,8);drawMap(c.getContext('2d'),IC[k],P,8);ICON_URL[k]=c.toDataURL()});
- [['icflour','flour'],['icbread','bread'],['icmilk','milk'],['iccheese','cheese'],['icCoin','coin'],['icWood','wood'],['icGrain','grain'],['icStone','stone'],['icStar','star'],['icHeart','heart'],['icFlower','flower'],['icBeauty','leaf']].forEach(a=>iconCanvas($(a[0]),a[1],P))})();
+function initIcons(){const P=ATL[0].P;['coin','wood','grain','stone','flour','bread','milk','cheese'].forEach(k=>{let c;if(window.ICO_IMG){c=mk(24,24);const kk=ART_ICO_NAMES.indexOf(k);c.getContext('2d').drawImage(ICO_IMG,kk*24,0,24,24,0,0,24,24)}else{c=mk(8,8);drawMap(c.getContext('2d'),IC[k],P,8)}ICON_URL[k]=c.toDataURL()});
+ [['icflour','flour'],['icbread','bread'],['icmilk','milk'],['iccheese','cheese'],['icCoin','coin'],['icWood','wood'],['icGrain','grain'],['icStone','stone'],['icStar','star'],['icHeart','heart'],['icFlower','flower'],['icBeauty','leaf']].forEach(a=>iconCanvas($(a[0]),a[1],P))}
+initIcons();window.onIcoReady=initIcons;if(window.ICO_IMG)initIcons();
 S=loadSave();let fresh=false;
 if(!S){S=newState();fresh=true}
 S.muted=loadMute();
