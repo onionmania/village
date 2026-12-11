@@ -819,7 +819,7 @@ function genWorld(){
  const r=mulberry(20261208),terr=new Uint8Array(W*H),bld=new Uint8Array(W*H);
  const rcx=y=>Math.round(20+3*Math.sin(y*.22)-y*.17);
  for(let y=0;y<H;y++){const a=rcx(y),b=rcx(Math.min(H-1,y+1)),lo=Math.min(a,b);let hi=Math.max(a,b)+1;if(y%6>=2&&y%6<=4)hi++;for(let x=lo;x<=hi;x++)if(inb(x,y))terr[idx(x,y)]=WATER}
- const hills=[[7,24,3.6],[26,6,3.8],[11,19,1.9],[24,15,2],[12,10,2.4],[3,4,2.1],[17,6,1.8]],forests=[[6,8,3.8],[12,5,2.8],[12,23,2.4],[26,23,4],[23,9,2.4],[3,22,2],[27,12,2],[20,26,2]];
+ const hills=[[7,24,3.6],[26,6,3.8],[11,19,-9],[24,15,2],[12,10,-9],[3,4,2.1],[17,6,1.8]],forests=[[6,8,3.8],[12,5,2.8],[12,23,2.4],[26,23,4],[23,9,2.4],[3,22,2],[27,12,2],[20,26,2]];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=idx(x,y);if(terr[i]===WATER)continue;
   let t=0;for(const f of forests){if(Math.hypot(x-f[0],y-f[1])+(r()-.5)*1.5<f[2])t=FOREST}
   for(const h of hills){if(Math.hypot(x-h[0],y-h[1])+(r()-.5)*1.3<h[2])t=HILL}
