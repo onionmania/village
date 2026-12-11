@@ -260,7 +260,7 @@ button:focus-visible{outline:3px solid #2a7ea3;outline-offset:2px}
 (function(){
 'use strict';
 /* ============ 상수 ============ */
-const W=30,H=30,GATE_X=0,GATE_Y=15,SEASON_LEN=80,MAXRES=36,KEY='mongle-village-v1',MKEY='mongle-village-mute';
+const W=30,H=30,GATE_X=0,GATE_Y=15,SEASON_LEN=240,MAXRES=36,KEY='mongle-village-v1',MKEY='mongle-village-mute';
 const TEST_INF=true; /* 테스트용: 무한 자원 + 새 땅 전부 열림 (false로 바꾸면 끝) */
 const GRASS=0,WATER=1,HILL=2,FOREST=3;
 const B_ROAD=1,B_BRIDGE=2,B_HOUSE=3,B_FIELD=4,B_WELL=5,B_LUMBER=6,B_QUARRY=7,B_MARKET=8,B_CAFE=9,B_FLOWER=10,B_RANCH=11,B_WINDMILL=12,B_LAMP=13,B_FOUNTAIN=14,B_MILL=15,B_BAKERY=16,B_DAIRY=17,B_POST=18,B_FENCE=19,B_BENCH=20,B_STONE=21;
@@ -1295,7 +1295,8 @@ function drawGateIso(P,si){
 function isoX(x,y){return cam.x+(x-y)*cam.ts/2}
 function isoY(x,y,h){return cam.y+(x+y)*cam.ts/4-(h||0)*liftPx()}
 function dPath(x,y,h){const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);ctx.moveTo(X,Y);ctx.lineTo(X+T/2,Y+T/4);ctx.lineTo(X,Y+T/2);ctx.lineTo(X-T/2,Y+T/4);ctx.closePath()}
-function blit(spr,x,y,h){const T=cam.ts;ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h)-T/2,T,T)}
+const BENCH_K=.58;
+function blit(spr,x,y,h){const T=cam.ts;if(spr._bench){const k=BENCH_K,ax=T*.5,ay=T*.66;ctx.drawImage(spr,isoX(x,y)-T/2+ax*(1-k)+T*.15,isoY(x,y,h)-T/2+ay*(1-k)+T*.075,T*k,T*k);return}ctx.drawImage(spr,isoX(x,y)-T/2,isoY(x,y,h)-T/2,T,T)}
 function drawForest(A,x,y,h){
  const T=cam.ts,X=isoX(x,y),Y=isoY(x,y,h);
  let hs=(Math.imul(x+7,2654435761)^Math.imul(y+3,1597334677))>>>0;hs=Math.imul(hs^(hs>>>15),2246822519)>>>0;
@@ -1316,7 +1317,7 @@ const FLIP_TOOLS=new Set(['house','well','lumber','quarry','market','cafe','flow
 const FLIP_B=new Set([B_WELL,B_LUMBER,B_QUARRY,B_MARKET,B_CAFE,B_FLOWER,B_RANCH,B_WINDMILL,B_LAMP,B_FOUNTAIN,B_MILL,B_BAKERY,B_DAIRY,B_POST,B_BENCH]);
 function flipHash(x,y){let h=(Math.imul(x+11,2246822519)^Math.imul(y+5,3266489917))>>>0;h=Math.imul(h^(h>>>15),668265263)>>>0;return (h>>>9)&1}
 function flipOf(i){const v=S.fl&&S.fl[i];return v===undefined?flipHash(i%W,(i/W)|0):v}
-function blitF(spr,x,y,h,f){if(!f){blit(spr,x,y,h);return}const T=cam.ts;ctx.save();ctx.translate(isoX(x,y),0);ctx.scale(-1,1);ctx.drawImage(spr,-T/2,isoY(x,y,h)-T/2,T,T);ctx.restore()}
+function blitF(spr,x,y,h,f){if(!f){blit(spr,x,y,h);return}const T=cam.ts;ctx.save();ctx.translate(isoX(x,y),0);ctx.scale(-1,1);if(spr._bench){const k=BENCH_K,ax=T*.5,ay=T*.66;ctx.drawImage(spr,-T/2+ax*(1-k)+T*.15,isoY(x,y,h)-T/2+ay*(1-k)+T*.075,T*k,T*k)}else ctx.drawImage(spr,-T/2,isoY(x,y,h)-T/2,T,T);ctx.restore()}
 function houseDef(x,y){
  let h=(Math.imul(x+1,374761393)+Math.imul(y+1,668265263))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;
  const d=(h>>>5)%8,se=inb(x+1,y)&&isRoad(S.bld[idx(x+1,y)]),sw=inb(x,y+1)&&isRoad(S.bld[idx(x,y+1)]);
@@ -1333,7 +1334,7 @@ function ghostOf(k,x,y,A,vset){
   case 'bridge':return[A.dbridge[0],1];
   case 'field':return[A.dfield,1];
   case 'house':return[houseSpr(A,x,y,draft&&draft.tool==='house'&&draft.vars?draft.vars[idx(x,y)]:null),0];
-  case 'fence':return[A.ifence[0],0];
+  case 'fence':{let m=0;N4.forEach((d,q)=>{const nx=x+d[0],ny=y+d[1];if(inb(nx,ny)&&(S.bld[idx(nx,ny)]===B_FENCE||(vset&&vset.has(idx(nx,ny)))))m|=1<<q});return[A.ifence[m],0]}
   case 'plant':return[A.tree[0],0];
   case 'fountain':return[A.fountain[0],0];
   default:return[A[k],0];

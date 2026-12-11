@@ -14,7 +14,7 @@ function applyArt(A,si){try{
  var mk=function(){var c=document.createElement('canvas');c.width=64;c.height=64;return c};
  var fill=function(o){var c=mk(),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(o,0,0,64,64);return c};
  A.hd=[0,1].map(function(){return [0,1,2,3,4,5,6,7].map(function(i){return fill(A.house[i&1])})});
- A.well=fill(A.well);A.market=fill(A.market);A.cafe=fill(A.cafe);A.flower=fill(A.flower);A.lamp=fill(A.lamp);A.bench=fill(A.bench);A.fountain=A.fountain.map(fill);A.igate=fill(A.igate);['lumber','quarry','ranch','windmill','mill','bakery','dairy','post','gate'].forEach(function(k){A[k]=fill(A[k])});A.tree=A.tree.map(fill);
+ A.well=fill(A.well);A.market=fill(A.market);A.cafe=fill(A.cafe);A.flower=fill(A.flower);A.lamp=fill(A.lamp);A.bench=fill(A.bench);A.bench._bench=1;A.fountain=A.fountain.map(fill);A.igate=fill(A.igate);['lumber','quarry','ranch','windmill','mill','bakery','dairy','post','gate'].forEach(function(k){A[k]=fill(A[k])});A.tree=A.tree.map(fill);
  ART.onReady(function(){var im=ART.imgs.bld;
   var cut=function(col,flip){var c=mk(),x=c.getContext('2d');x.imageSmoothingEnabled=false;if(flip){x.translate(64,0);x.scale(-1,1)}x.drawImage(im,col*64,si*64,64,64,0,0,64,64);return c};
   var put=function(d,s){var x=d.getContext('2d');x.clearRect(0,0,64,64);x.drawImage(s,0,0)};
