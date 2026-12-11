@@ -53,6 +53,16 @@ input[type=search]{width:100%;border:2px solid var(--edge);border-radius:10px;pa
 .toast.show{opacity:1}
 [hidden]{display:none!important}
 .empty{padding:30px;text-align:center;color:#f4ffe0}
+.acc summary{cursor:pointer;font-size:17px;list-style:none}.acc summary::-webkit-details-marker{display:none}.acc summary::before{content:'▸ ';color:var(--ink2)}.acc[open] summary::before{content:'▾ '}.acc[open] summary{margin-bottom:6px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.th{border:2px solid var(--edge);background:var(--paper);border-radius:10px;padding:4px;box-shadow:0 2px 0 var(--edge2);cursor:zoom-in;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit}
+.th img{width:100%;height:96px;object-fit:contain;background:#ff00ff;border-radius:6px;image-rendering:pixelated}
+.th span{font-size:12px;line-height:1.2}
+#lb{position:fixed;inset:0;background:rgba(40,25,15,.86);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}
+#lb[hidden]{display:none}
+.lbin{max-width:100%;max-height:100%;overflow:auto;text-align:center}
+#lb img{max-width:100%;max-height:calc(100vh - 60px);image-rendering:pixelated;background:#ff00ff;border-radius:8px}
+#lbcap{color:#fff6dc;font-size:14px;margin-top:6px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -62,7 +72,7 @@ input[type=search]{width:100%;border:2px solid var(--edge);border-radius:10px;pa
  <p class="sub">게임에 나오는 모든 그림을 카테고리별로 모았어요. 프롬프트를 복사해 제미나이에 붙여 넣고, 만든 그림은 아래 파일명으로 저장해 두세요.</p>
 
  <div class="panel">
-  <h2>쓰는 방법</h2>
+  <details class="acc"><summary>쓰는 방법</summary>
   <ol>
    <li><b>시트로 한 번에</b>(기본)는 한 장의 이미지에 여러 종류를 칸으로 늘어놓고, 위부터 봄·여름·가을·겨울 네 줄로 그리게 해요. 만든 시트를 저에게 올려 주시면 마젠타 배경 기준으로 제가 칸마다 잘라서 게임에 넣어요. <b>한 장씩</b>은 기존처럼 하나씩, 계절을 골라서 만들 때 써요.</li>
    <li>카드의 <b>프롬프트 복사</b>를 눌러 제미나이에 붙여 넣어요. 스타일 문장이 이미 안에 들어 있어서 카드마다 따로 붙이지 않아도 돼요.</li>
@@ -71,13 +81,22 @@ input[type=search]{width:100%;border:2px solid var(--edge);border-radius:10px;pa
    <li>만든 파일은 카드에 적힌 <b>파일명</b> 그대로 저장해서 나중에 올려 주세요. 파일명으로 어느 칸에 쓰는지 알 수 있어요.</li>
   </ol>
   <p class="meta">화면 시점은 비스듬한 마름모(아이소메트릭, 가로:세로 2:1)예요. 모든 그림은 왼쪽 위에서 빛이 오는 것으로 통일했어요.</p>
+ </details>
  </div>
 
  <div class="panel">
-  <h2>공통 스타일 문장 <span class="cnt">(모든 프롬프트 맨 앞에 이미 포함돼 있어요)</span></h2>
+  <details class="acc"><summary>공통 스타일 문장 <span class="cnt">(모든 프롬프트 맨 앞에 이미 포함돼 있어요 · 따로 쓸 일은 없어요)</span></summary>
   <div class="pr open" id="styleBox"></div>
   <div class="acts" style="margin-top:6px"><button class="btn" id="copyStyle">스타일 문장만 복사</button></div>
+ </details>
  </div>
+
+ <div class="panel">
+  <h2>올려 주신 그림 <span class="cnt">(17장 · 누르면 크게 열려요)</span></h2>
+  <p class="meta">제가 받아서 칸마다 잘라 게임에 넣은 시트 원본이에요. 마젠타 배경 그대로 보여요.</p>
+  <div class="gal"><button class="th" data-k="pets" data-t="반려동물 (개·고양이·오리·토끼) — 옛 2프레임" data-s="512x2048"><img src="img/pets.png" alt="반려동물 (개·고양이·오리·토끼) — 옛 2프레임" loading="lazy"><span>반려동물 (개·고양이·오리·토끼) — 옛 2프레임</span></button><button class="th" data-k="villager" data-t="주민 — 옛 2프레임" data-s="512x2048"><img src="img/villager.png" alt="주민 — 옛 2프레임" loading="lazy"><span>주민 — 옛 2프레임</span></button><button class="th" data-k="visitors" data-t="방문객 — 옛 2프레임" data-s="352x2816"><img src="img/visitors.png" alt="방문객 — 옛 2프레임" loading="lazy"><span>방문객 — 옛 2프레임</span></button><button class="th" data-k="farm" data-t="농장 동물 — 옛 2프레임" data-s="512x2048"><img src="img/farm.png" alt="농장 동물 — 옛 2프레임" loading="lazy"><span>농장 동물 — 옛 2프레임</span></button><button class="th" data-k="grass" data-t="잔디 바닥" data-s="1248x832"><img src="img/grass.png" alt="잔디 바닥" loading="lazy"><span>잔디 바닥</span></button><button class="th" data-k="road" data-t="흙길" data-s="1120x895"><img src="img/road.png" alt="흙길" loading="lazy"><span>흙길</span></button><button class="th" data-k="stone" data-t="돌길" data-s="1120x895"><img src="img/stone.png" alt="돌길" loading="lazy"><span>돌길</span></button><button class="th" data-k="water" data-t="강물 (타일)" data-s="1248x832"><img src="img/water.png" alt="강물 (타일)" loading="lazy"><span>강물 (타일)</span></button><button class="th" data-k="field_hill" data-t="밭 · 언덕 윗면" data-s="1024x1024"><img src="img/field_hill.png" alt="밭 · 언덕 윗면" loading="lazy"><span>밭 · 언덕 윗면</span></button><button class="th" data-k="cliff" data-t="언덕 벽·계단" data-s="1024x1024"><img src="img/cliff.png" alt="언덕 벽·계단" loading="lazy"><span>언덕 벽·계단</span></button><button class="th" data-k="bridge_fence" data-t="다리 · 울타리" data-s="1344x756"><img src="img/bridge_fence.png" alt="다리 · 울타리" loading="lazy"><span>다리 · 울타리</span></button><button class="th" data-k="house" data-t="집 8종" data-s="1493x640"><img src="img/house.png" alt="집 8종" loading="lazy"><span>집 8종</span></button><button class="th" data-k="home" data-t="집·우물·시장·카페" data-s="1120x895"><img src="img/home.png" alt="집·우물·시장·카페" loading="lazy"><span>집·우물·시장·카페</span></button><button class="th" data-k="shop" data-t="우물·시장·카페" data-s="864x1152"><img src="img/shop.png" alt="우물·시장·카페" loading="lazy"><span>우물·시장·카페</span></button><button class="th" data-k="trees" data-t="나무" data-s="1120x895"><img src="img/trees.png" alt="나무" loading="lazy"><span>나무</span></button><button class="th" data-k="deco" data-t="꾸미기 5종 (꽃밭·가로등·벤치·바위·분수)" data-s="1120x895"><img src="img/deco.png" alt="꾸미기 5종 (꽃밭·가로등·벤치·바위·분수)" loading="lazy"><span>꾸미기 5종 (꽃밭·가로등·벤치·바위·분수)</span></button><button class="th" data-k="fx" data-t="효과 (벚꽃잎 등)" data-s="2816x352"><img src="img/fx.png" alt="효과 (벚꽃잎 등)" loading="lazy"><span>효과 (벚꽃잎 등)</span></button></div>
+ </div>
+ <div id="lb" hidden><div class="lbin"><img id="lbimg" alt=""><div id="lbcap"></div></div></div>
 
  <div class="bar">
   <div class="panel">
@@ -342,6 +361,7 @@ try{var sv=localStorage.getItem('mongle-sprites-done');if(sv)state.done=JSON.par
 if(!state.done.__seed1){state.done.__seed1=1;state.done.sheet_grass=1;saveDone()}
 if(!state.done.__seed6){state.done.__seed6=1;['sheet_villager','sheet_visitors','sheet_farm','sheet_pets','sheet_fx'].forEach(function(k){state.done[k]=1});saveDone()}
 if(!state.done.__seed5){state.done.__seed5=1;['sheet_house','sheet_home','sheet_trees'].forEach(function(k){state.done[k]=1});saveDone()}
+if(!state.done.__seed8){state.done.__seed8=1;state.done.sheet_deco=1;saveDone()}
 if(!state.done.__seed7){state.done.__seed7=1;['sheet_villager','sheet_visitors','sheet_farm','sheet_pets'].forEach(function(k){delete state.done[k]});saveDone()}
 if(!state.done.__seed4){state.done.__seed4=1;delete state.done.sheet_villager;delete state.done.sheet_visitors;saveDone()}
 if(!state.done.__seed3){state.done.__seed3=1;['sheet_cliff','sheet_bridge_fence'].forEach(function(k){state.done[k]=1});saveDone()}
@@ -385,7 +405,7 @@ function render(){
   var b1=el('button','btn','프롬프트 복사');b1.onclick=function(){copy(promptOf(it),'프롬프트를 복사했어요')};a.appendChild(b1);
   var b2=el('button','btn sub2','파일명 복사');b2.onclick=function(){copy(fileName(it),'파일명을 복사했어요')};a.appendChild(b2);
   var b3=el('button','btn '+(state.done[cardId]?'ok':'sub2'),state.done[cardId]?'완료 ✓':'완료');b3.onclick=function(){if(state.done[cardId])delete state.done[cardId];else state.done[cardId]=1;saveDone();render()};a.appendChild(b3);
-  var b4=el('button','btn sub2','그림 미리보기');var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;
+  var b4=el('button','btn sub2','내 파일 열어보기');var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;
   b4.onclick=function(){inp.click()};a.appendChild(b4);a.appendChild(inp);card.appendChild(a);
   var pv=el('div','pv');var im=document.createElement('img');im.alt=it.n+' 미리보기';var sp=el('span','','');pv.appendChild(im);pv.appendChild(sp);card.appendChild(pv);
   inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;if(im.dataset.u)URL.revokeObjectURL(im.dataset.u);var u=URL.createObjectURL(f);im.dataset.u=u;im.src=u;im.onload=function(){sp.textContent=f.name+' · '+im.naturalWidth+'x'+im.naturalHeight+' px (이 화면에서만 보여요)'};pv.classList.add('show')};
@@ -412,6 +432,9 @@ $('copyJson').onclick=function(){var l=visible(),out=[],old=state.season;
  state.season=old;copy(JSON.stringify(out,null,1),out.length+'개를 JSON으로 복사했어요')};
 buildChips();syncMode();render();
 })();
+(function(){var lb=document.getElementById('lb'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap');
+document.querySelectorAll('.th').forEach(function(b){b.onclick=function(){li.src='img/'+b.dataset.k+'.png';lc.textContent=b.dataset.t+' · '+b.dataset.s+' px';lb.hidden=false}});
+lb.onclick=function(){lb.hidden=true};document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.hidden=true})})();
 </script>
 </body>
 </html>
