@@ -1368,7 +1368,7 @@ function render(t){
     const bad=needsRoad(b)&&!ana.work[i];
     if(spr){if(bad)ctx.globalAlpha=.7;FLIP_B.has(b)?blitF(spr,x,y,h,flipOf(i)):blit(spr,x,y,h);ctx.globalAlpha=1}
     if(i===GI)blit(A.igate,x,y,h);
-    if(b===B_WINDMILL){ctx.save();ctx.translate(Math.round(X),Math.round(Y-T/2+T*9/32));ctx.rotate(ana.work[i]?bladeAng:.4);ctx.drawImage(A.blades,-T/2,-T/2,T,T);ctx.restore()}
+    if(b===B_WINDMILL){ctx.save();ctx.translate(Math.round(X),Math.round(Y-T/2+T*.35));ctx.rotate(ana.work[i]?bladeAng:.4);ctx.drawImage(A.blades,-T*.3,-T*.3,T*.6,T*.6);ctx.restore()}
     if(bad){
      ctx.fillStyle='rgba(110,110,120,.38)';ctx.beginPath();dPath(x,y,h);ctx.fill();
      const r=T*.17,cx=X+T*.3,cy=Y-T*.3+bob;
@@ -1475,7 +1475,7 @@ function renderOld(t){
  // 풍차 날개, 나비, 첫 집 안내
  const night=nightAmt();
  for(let y=Math.max(0,y0-1);y<=Math.min(H-1,y1+1);y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);if(S.bld[i]!==B_WINDMILL)continue;const px=cam.x+x*ts,py=cam.y+y*ts-hgt[i]*LF;
-  ctx.save();ctx.translate(Math.round(px+ts*.5),Math.round(py+ts*9/32));ctx.rotate(ana.work[i]?bladeAng:.4);ctx.drawImage(A.blades,-ts/2,-ts/2,ts,ts);ctx.restore()}
+  ctx.save();ctx.translate(Math.round(px+ts*.5),Math.round(py+ts*.35));ctx.rotate(ana.work[i]?bladeAng:.4);ctx.drawImage(A.blades,-ts*.3,-ts*.3,ts*.6,ts*.6);ctx.restore()}
  if(night<.5&&si<3&&ana.L.flower.length){const fl=ana.L.flower,n=Math.min(6,fl.length),u=ts/32;
   for(let k=0;k<n;k++){const f=fl[(k*7)%fl.length],bx=cam.x+(f.x+.5+Math.sin(t*.7+k*2.1)*.9)*ts,by=cam.y+(f.y+.25+Math.cos(t*1.1+k*1.7)*.45)*ts-hgt[f.i]*LF,w=(Math.abs(Math.sin(t*12+k))*2.5+.5)*u;
    ctx.fillStyle=['#fff4a0','#ffb0d0','#b8e0ff','#ffffff'][k%4];ctx.fillRect(bx-w-u,by-u,w,2*u);ctx.fillRect(bx+u,by-u,w,2*u);ctx.fillStyle='#3a2630';ctx.fillRect(bx-.5*u,by-1.5*u,u*1.2,3*u)}}
