@@ -1619,15 +1619,25 @@ function footBox(spr){
  return spr._fb=r}
 function shadow(sx,sy,cx,rx,ry,a){ctx.fillStyle='rgba(30,16,50,'+a+')';ctx.beginPath();ctx.ellipse(sx+cx,sy-ry*.3,rx,ry,0,0,6.2832);ctx.fill()}
 const PERSON_SCALE=.75; /* 사람 크기 (1=원래, .8, .7 …) */
+/* 걷기: 그림 한 장(서 있는 자세)을 몸통과 두 다리로 나눠 번갈아 들고 흔들어서 걷는 모습을 만들어요 */
+function walkBox(spr){if(spr._wb)return spr._wb;const g=spr.getContext('2d'),d=g.getImageData(0,0,spr.width,spr.height).data;let t=spr.height,b=0;for(let y=0;y<spr.height;y++)for(let x=0;x<spr.width;x++)if(d[(y*spr.width+x)*4+3]>40){if(y<t)t=y;if(y>b)b=y}return spr._wb={t:t,b:b}}
+function drawWalker(c,spr,k,ph,hipR){
+ const bb=walkBox(spr),W2=spr.width,H2=spr.height,hip=Math.round(bb.t+(bb.b-bb.t)*hipR),bob=Math.abs(Math.sin(ph))*1.5*k,
+  dx=-W2*k/2,dy=-H2*k+k*1;
+ c.drawImage(spr,0,0,W2,hip+2,dx,dy-bob,W2*k,(hip+2)*k);
+ for(let j=0;j<2;j++){const sn=Math.sin(ph+j*Math.PI),lift=Math.max(0,sn)*3.2*k,sw=sn*2.4*k,x0=j*(W2/2);
+  c.drawImage(spr,x0,hip,W2/2,H2-hip,dx+x0*k+sw,dy+hip*k-lift,W2/2*k,(H2-hip)*k)}
+}
 function drawPerson(sx,sy,o,vis,t){
  const s=cam.ts/32*PERSON_SCALE,p=posOf(o);
  if(o._lx!==undefined){const dx=p[0]-o._lx,dy=p[1]-o._ly;if(Math.abs(dx)+Math.abs(dy)>.0004){const sxd=dx-dy;if(Math.abs(sxd)>.0002)o.dir=sxd>0?1:-1;o.mv=3}else if(o.mv>0)o.mv--}
  o._lx=p[0];o._ly=p[1];
- const wk=!vis&&window.ART&&ART.walk4,fr=o.mv>0?(wk?(((t*8+(o.home||0))|0)%4):(((t*7)|0)%2)):(wk?1:0),ns=window.ART&&ART.person(vis?1:0,vis?(o.vt||0):(o.d||0),fr),spr=ns||personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),k2=ns?cam.ts/64*PERSON_SCALE:s,w=spr.width*k2,h=spr.height*k2;
+ const wk=!vis&&window.ART&&ART.walk4,fr=o.mv>0?(wk?1:(((t*7)|0)%2)):(wk?1:0),ns=window.ART&&ART.person(vis?1:0,vis?(o.vt||0):(o.d||0),fr),spr=ns||personSpr(o.col,o.hair||'#4a3328',vis?1+(o.vt||0):0,fr),k2=ns?cam.ts/64*PERSON_SCALE:s,w=spr.width*k2,h=spr.height*k2;
  const ga=vis?Math.max(0,o.fade!==undefined?o.fade:1):1;
  ctx.globalAlpha=ga;shadow(sx,sy,0,5.2*s,2.1*s,.26);
  ctx.save();ctx.translate(sx,sy);ctx.scale(o.dir===-1?-1:1,1);
- if(o.mv>0&&ns&&!wk){ /* 걷기(임시): 걸음 프레임 그림이 없어서 통통 튀며 살짝 흔들리게 — 3프레임 시트가 오면 교체 */
+ if(o.mv>0&&ns&&wk){drawWalker(ctx,spr,k2,t*9+(o.home||0)*1.7,(o.d||0)===1?.9:.7)}
+ else if(o.mv>0&&ns&&!wk){ /* 걷기(임시): 걸음 프레임 그림이 없어서 통통 튀며 살짝 흔들리게 — 3프레임 시트가 오면 교체 */
   const ph=t*8+(o.home||0)*1.7,u=cam.ts/64*PERSON_SCALE,hop=Math.abs(Math.sin(ph));
   ctx.translate(0,-hop*2.2*u);ctx.rotate(Math.sin(ph)*.045);ctx.drawImage(spr,-w/2,-h+s,w,h);
  }else ctx.drawImage(spr,-w/2,-h+s,w,h);
