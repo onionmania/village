@@ -1161,10 +1161,15 @@ function pickSay(r){
  const si=seasonIdx();
  return[['봄꽃이 예뻐요','따뜻해서 좋아요'],['시원한 개울이 좋아요','여름이다!'],['단풍이 곱네요','수확의 계절이에요'],['눈이다!','따뜻한 차가 그리워요']][si][rnd()*2|0];
 }
+const WILDT=['deer','fox','squirrel','sparrow','frog'];
+function wildCand(t){const o=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!zoneOpen(x,y))continue;const i=idx(x,y),te=S.terr[i],b=S.bld[i];
+  if(t==='sparrow'){if(b===B_HOUSE||b===B_FIELD)o.push(i);continue}
+  if(te===WATER||te===FOREST||(b&&b!==B_FLOWER))continue;
+  if(t==='frog'){if(nearWater(x,y))o.push(i)}else if(count3(x,y,FOREST,false)>0)o.push(i)}return o}
 function syncAnimals(){
  const allF=[],allR=[],allH=[],allFl=[];for(let i=0;i<W*H;i++){const b=S.bld[i];if(b===B_FIELD)allF.push(i);else if(b===B_RANCH)allR.push(i);else if(b===B_HOUSE)allH.push(i);else if(b===B_FLOWER)allFl.push(i)}
  const LIVE=['cow','pig','sheep','goat','horse'],isPet=a=>a.type==='dog'||a.type==='cat',isLive=a=>LIVE.includes(a.type);
- animals=animals.filter(a=>{const b=S.bld[a.home];return isPet(a)?b===B_HOUSE:a.type==='rabbit'?b===B_FLOWER:b===B_RANCH});
+ animals=animals.filter(a=>{if(WILDT.includes(a.type))return zoneOpen(a.home%W,(a.home/W)|0);const b=S.bld[a.home];return isPet(a)?b===B_HOUSE:a.type==='rabbit'?b===B_FLOWER:b===B_RANCH});
  const cnt=t=>animals.filter(a=>a.type===t).length,trim=(f,n)=>{let ex=n;animals=animals.filter(a=>!(f(a)&&ex-->0))};
  const wc=Math.min(8,allR.length*2),ww=Math.min(12,allR.length*2);
  let k=0;
@@ -1180,12 +1185,15 @@ function syncAnimals(){
  while(cnt('dog')<dw)animals.push(mkAnimal('dog',allH[(k++*5+1)%allH.length]));
  while(cnt('cat')<cwn)animals.push(mkAnimal('cat',allH[(k++*3+2)%allH.length]));
  trim(a=>a.type==='dog',cnt('dog')-dw);trim(a=>a.type==='cat',cnt('cat')-cwn);
+ if(window.ART&&ART.animal&&ART.animal('deer',0,0)){let oz=0;for(let z=0;z<ZN*ZN;z++)oz+=(S.zones>>z)&1;
+  const need={deer:Math.min(3,oz),fox:Math.min(2,oz>>1),squirrel:Math.min(4,oz*2),sparrow:Math.min(5,2+oz),frog:Math.min(4,oz*2)};
+  for(const t of WILDT){if(cnt(t)<need[t]){const c=wildCand(t);if(c.length)while(cnt(t)<need[t])animals.push(mkAnimal(t,c[(k++*7+3)%c.length]))}trim(a=>a.type===t,cnt(t)-need[t])}}
 }
 function mkAnimal(type,home){const hx=home%W,hy=(home/W)|0;return{type,v:(type==='dog'||type==='chicken'||type==='cow')?(rnd()*2|0):type==='cat'?(rnd()*3|0):0,home,x:hx+.5,y:hy+.5,tx:hx+.5,ty:hy+.5,pause:rnd()*3,dir:1}}
 function stepAnimal(a,dt){
  if(a.pause>0){a.pause-=dt;return}
- const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=({cow:.28,pig:.3,sheep:.3,goat:.3,horse:.4,dog:.62,cat:.42,chicken:.45,duck:.35,rabbit:.55}[a.type]||.4)*dt,pet=a.type==='dog'||a.type==='cat';
- if(d<=sp){a.x=a.tx;a.y=a.ty;a.pause=(a.type==='cat'?2+rnd()*7:1+rnd()*4);const R4=pet?(a.type==='dog'?6:4.2):4.4;const hx=a.home%W+.5,hy=((a.home/W)|0)+.5;
+ const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),sp=({cow:.28,pig:.3,sheep:.3,goat:.3,horse:.4,dog:.62,cat:.42,chicken:.45,duck:.35,rabbit:.55,deer:.5,fox:.55,squirrel:.6,sparrow:.45,frog:.3}[a.type]||.4)*dt,pet=a.type==='dog'||a.type==='cat';
+ if(d<=sp){a.x=a.tx;a.y=a.ty;a.pause=(a.type==='cat'?2+rnd()*7:1+rnd()*4);const R4=pet?(a.type==='dog'?6:4.2):WILDT.includes(a.type)?7:4.4;const hx=a.home%W+.5,hy=((a.home/W)|0)+.5;
   for(let t=0;t<6;t++){const nx=hx+(rnd()-.5)*R4,ny=hy+(rnd()-.5)*R4,tx=Math.floor(nx),ty=Math.floor(ny);
    if(!inb(tx,ty))continue;const ti=idx(tx,ty),b=S.bld[ti],te=S.terr[ti];
    if(te===WATER||te===FOREST||!zoneOpen(tx,ty))continue;if(b&&b!==B_ROAD&&b!==B_FLOWER&&b!==B_FIELD&&b!==B_STONE)continue;
@@ -1407,6 +1415,7 @@ function render(t){
  // 나비
  if(night<.5&&si<3&&ana.L.flower.length){const fl=ana.L.flower,n=Math.min(6,fl.length),u=T/32;
   for(let k=0;k<n;k++){const f=fl[(k*7)%fl.length],fx=f.x+.5+Math.sin(t*.7+k*2.1)*.9,fy=f.y+.5+Math.cos(t*1.1+k*1.7)*.6,bx=isoX(fx,fy),by=isoY(fx,fy,hgt[f.i])-T*(.3+.06*Math.sin(t*3+k)),w=(Math.abs(Math.sin(t*12+k))*2.5+.5)*u;
+   if(bflySpr(bx,by,T,k,t,Math.cos(t*.7+k*2.1)*.63-Math.cos(t*1.1+k*1.7)*.66))continue;
    ctx.fillStyle=['#fff4a0','#ffb0d0','#b8e0ff','#ffffff'][k%4];ctx.fillRect(bx-w-u,by-u,w,2*u);ctx.fillRect(bx+u,by-u,w,2*u);ctx.fillStyle='#3a2630';ctx.fillRect(bx-.5*u,by-1.5*u,u*1.2,3*u)}}
  // 주민 부탁 말풍선
  for(const q of S.reqs){const x=q.home%W,y=(q.home/W)|0,bx=isoX(x,y),by=isoY(x,y,hgt[q.home])-T*.55+bob,r=T*.2;
@@ -1499,6 +1508,7 @@ function renderOld(t){
   ctx.save();ctx.translate(Math.round(px+ts*.5),Math.round(py+ts*.35));ctx.rotate(ana.work[i]?bladeAng:.4);ctx.drawImage(A.blades,-ts*.3,-ts*.3,ts*.6,ts*.6);ctx.restore()}
  if(night<.5&&si<3&&ana.L.flower.length){const fl=ana.L.flower,n=Math.min(6,fl.length),u=ts/32;
   for(let k=0;k<n;k++){const f=fl[(k*7)%fl.length],bx=cam.x+(f.x+.5+Math.sin(t*.7+k*2.1)*.9)*ts,by=cam.y+(f.y+.25+Math.cos(t*1.1+k*1.7)*.45)*ts-hgt[f.i]*LF,w=(Math.abs(Math.sin(t*12+k))*2.5+.5)*u;
+   if(bflySpr(bx,by,ts,k,t,Math.cos(t*.7+k*2.1)*.63))continue;
    ctx.fillStyle=['#fff4a0','#ffb0d0','#b8e0ff','#ffffff'][k%4];ctx.fillRect(bx-w-u,by-u,w,2*u);ctx.fillRect(bx+u,by-u,w,2*u);ctx.fillStyle='#3a2630';ctx.fillRect(bx-.5*u,by-1.5*u,u*1.2,3*u)}}
  for(const q of S.reqs){const x=q.home%W,y=(q.home/W)|0;if(x<x0-1||x>x1+1||y<y0-1||y>y1+1)continue;const bx=cam.x+(x+.5)*ts,by=tileY(x,y)-ts*.05+bob,r=ts*.2;
   ctx.fillStyle='#fffdf2';ctx.strokeStyle='#3a2630';ctx.lineWidth=Math.max(1.5,dpr*1.5);ctx.beginPath();ctx.ellipse(bx,by,r*1.3,r,0,0,6.3);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(bx-r*.3,by+r*.85);ctx.lineTo(bx-r*.1,by+r*1.4);ctx.lineTo(bx+r*.25,by+r*.85);ctx.fill();
@@ -1633,8 +1643,10 @@ function drawPerson(sx,sy,o,vis,t){
  }else ctx.drawImage(spr,-w/2,-h+s,w,h);
  ctx.restore();ctx.globalAlpha=1;
 }
+function bflySpr(bx,by,T,k,t,dx){const sp=window.ART&&ART.animal('butterfly',k%4,[0,1,2,1][((t*9+k)|0)%4]);if(!sp)return false;const s=T/64*.95,w=sp.width*s,h=sp.height*s;
+ ctx.save();ctx.translate(bx,by);ctx.scale(dx<0?-1:1,1);ctx.drawImage(sp,-w/2,-h/2,w,h);ctx.restore();return true}
 function drawAnimal(a,t){
- const ts=cam.ts,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,F4=window.ART&&ART.ani4&&['chicken','cow','pig','sheep','goat','horse'].includes(a.type),fr=F4?(a.type==='chicken'?(a.pause>0?((((t*2+a.home)|0)%2)?2:0):[0,1,3,1][((t*6)|0)%4]):(a.pause<=0?(((t*5)|0)%4):1)):((a.type==='chicken'&&a.pause>0)?(((t*2+a.home)|0)%2):(a.pause<=0?(((t*5)|0)%2):0)),spr=animalSpr(a.type,fr,a.v),s=(spr._hi?ts/64:ts/32)*(({dog:.72,cat:.68,chicken:.62,duck:.8,rabbit:.85})[a.type]||1)*.8,w=spr.width*s,h=spr.height*s;
+ const ts=cam.ts,sx=isoX(a.x,a.y),sy=isoY(a.x,a.y,hAt(a.x-.5,a.y-.5))+ts*.05,F4=window.ART&&ART.ani4&&['chicken','cow','pig','sheep','goat','horse','dog','cat','duck','rabbit','deer','fox','squirrel','sparrow','frog'].includes(a.type),fr=F4?(a.type==='chicken'?(a.pause>0?((((t*2+a.home)|0)%2)?2:0):[0,1,3,1][((t*6)|0)%4]):(a.pause<=0?(((t*(a.type==='rabbit'||a.type==='sparrow'||a.type==='frog'?3.5:5))|0)%4):(WILDT.includes(a.type)||a.type==='rabbit'?0:1))):((a.type==='chicken'&&a.pause>0)?(((t*2+a.home)|0)%2):(a.pause<=0?(((t*5)|0)%2):0)),spr=animalSpr(a.type,fr,a.v),s=(spr._hi?ts/64:ts/32)*(({dog:.72,cat:.68,chicken:.62,duck:.8,rabbit:.85})[a.type]||1)*.8,w=spr.width*s,h=spr.height*s;
  const fb=footBox(spr);shadow(sx,sy,fb.cx*s*(a.dir<0?-1:1),Math.max(2.5*s,fb.w*s*.42),Math.max(1.6*s,fb.w*s*.14),.25);
  ctx.save();ctx.translate(sx,sy);ctx.scale(a.dir<0?-1:1,1);ctx.drawImage(spr,-w/2,-h+s,w,h);ctx.restore();
 }
@@ -1749,7 +1761,7 @@ const seasonKey=()=>Math.floor(S.time/SEASON_LEN);
 /* ---- 도감 ---- */
 const DEX={
  b:{n:'건물',items:()=>TOOLS.filter(t=>t.b||t.k==='plant').map(t=>[t.k,t.n]),need:0,rew:300},
- a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['pig','돼지'],['sheep','양'],['goat','염소'],['horse','말'],['duck','오리'],['rabbit','토끼'],['dog','강아지'],['cat','고양이'],['butterfly','나비'],['firefly','반딧불']],need:0,rew:100},
+ a:{n:'동물',items:()=>[['chicken','닭'],['cow','소'],['pig','돼지'],['sheep','양'],['goat','염소'],['horse','말'],['duck','오리'],['rabbit','토끼'],['dog','강아지'],['cat','고양이'],['butterfly','나비'],['deer','사슴'],['fox','여우'],['squirrel','다람쥐'],['sparrow','참새'],['frog','개구리'],['firefly','반딧불']],need:0,rew:100},
  v:{n:'손님',items:()=>VTYPES.map(v=>[v.k,v.n]),need:0,rew:150},
  s:{n:'계절',items:()=>SEASONS.map((s,i)=>[String(i),s]),need:0,rew:50},
  p:{n:'주민',items:()=>NAMES.map(n=>[n,n]),need:12,rew:200}
@@ -1762,7 +1774,7 @@ function dexAdd(cat,key,silent){const L=S.dex[cat];if(!L||L.includes(key))return
  hudDirty=true}
 function dexTick(){
  dexAdd('s',String(seasonIdx()));
- for(const t of ['chicken','cow','pig','sheep','goat','horse','duck','rabbit','dog','cat'])if(animals.some(a=>a.type===t))dexAdd('a',t);
+ for(const t of ['chicken','cow','pig','sheep','goat','horse','duck','rabbit','dog','cat','deer','fox','squirrel','sparrow','frog'])if(animals.some(a=>a.type===t))dexAdd('a',t);
  const n=nightAmt(),si=seasonIdx();if(ana.L.flower.length&&si<3&&n<.5)dexAdd('a','butterfly');if(n>.3&&si<3)dexAdd('a','firefly');
  if(ana.roadN)dexAdd('b','road',!dexLoud);if(ana.bridgeN)dexAdd('b','bridge',!dexLoud);for(const k of BKEY.slice(3))if(ana.cnt[k]||(k==='stonepath'&&ana.stoneN))dexAdd('b',k,!dexLoud);
 }
